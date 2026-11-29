@@ -157,6 +157,7 @@ nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 #pbar .btn{margin:0;padding:6px 12px;font-size:13px;background:#fff;color:#111;border:0}
 #pbar .btn.sec{background:transparent;color:#fff;border:1px solid #fff9}
 #lpend{margin:0 0 10px}
+details.dev{font-size:12px;margin:4px 0;color:var(--mut)}details.dev div{padding:1px 0;word-break:break-all}
 #tip{position:fixed;z-index:1100;display:none;background:var(--tx);color:var(--bg);padding:8px 10px;border-radius:8px;font-size:12px;line-height:1.7;pointer-events:none;max-width:250px}
 #tip.on{display:block}
 </style>
@@ -164,7 +165,7 @@ nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 <body class="nologin">
 <div id="login">
 <div class="hero"><img src="icon.svg" alt=""><h1>حضور و غیاب کلاس با بارکد</h1>
-<p class="sub">ثبت ورود و خروج استاد و دانشجو با اسکن QR کلاس، همراه با ثبت فاصله از محل کلاس</p></div>
+<p class="sub">ثبت ورود و خروج استاد و دانشجو با اسکن QR کلاس، همراه با ثبت فاصله از محل کلاس</p><div id="lfac"></div></div>
 <div class="card"><b>ورود به حساب</b><div id="lpend"></div>
 <form onsubmit="doLogin();return false" autocomplete="off">
 <label for="lUser">نام کاربری</label><input id="lUser" autocapitalize="off" autocorrect="off" dir="ltr">
@@ -173,7 +174,16 @@ nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 <button class="btn" type="submit" style="width:100%">ورود</button></form>
 <div id="m-login"></div>
 <button class="btn sec" style="width:100%" onclick="guestEnter()">ورود استاد / دانشجو (بدون حساب)</button>
-<small style="display:block;margin-top:8px;color:var(--mut)">استاد و دانشجو برای ثبت حضور می‌توانند با حساب خود وارد شوند یا بدون حساب ادامه دهند؛ تولید بارکد و مشاهده سوابق فقط برای مدیر است.</small></div>
+<small style="display:block;margin-top:8px;color:var(--mut)">استاد و دانشجو برای ثبت حضور می‌توانند با حساب خود وارد شوند یا بدون حساب ادامه دهند؛ تولید بارکد و مشاهده سوابق فقط برای مدیر است.</small>
+<small style="display:block;margin-top:8px;color:var(--mut)">اطلاعیه: هنگام ثبت حضور، مشخصات فنی دستگاه و شبکه شما (مرورگر، سیستم‌عامل، دستگاه، سخت‌افزار، نوع اتصال شبکه و دقت موقعیت) نیز ثبت می‌شود و برای استاد و مدیر در سوابق قابل مشاهده است.</small></div>
+<div class="card" id="regcard" style="display:none"><b>ثبت‌نام</b>
+<small style="display:block;margin:4px 0;color:var(--mut)">حساب دانشجو بلافاصله فعال می‌شود؛ حساب استاد پس از تأیید مدیر دانشکده فعال خواهد شد.</small>
+<label for="rRole">نقش</label><select id="rRole" onchange="rRoleCh()"><option value="stu">دانشجو</option><option value="prof">استاد</option></select>
+<label for="rNm">نام و نام خانوادگی</label><input id="rNm">
+<label for="rEx" id="rExL"></label><input id="rEx">
+<label for="rUn">نام کاربری (حروف انگلیسی کوچک، عدد، _ . -)</label><input id="rUn" dir="ltr" autocapitalize="off" autocorrect="off">
+<label for="rPw">رمز عبور (حداقل ۶ نویسه)</label><input id="rPw" type="password" dir="ltr" autocomplete="new-password">
+<button class="btn" type="button" style="width:100%" onclick="regSelf()">ثبت‌نام</button><div id="m-reg"></div></div>
 <div class="card"><h2>این برنامه چیست؟</h2>
 <p style="margin:0">«حضور و غیاب کلاس» یک برنامه سبک و نصب‌پذیر (PWA) است که روی گوشی و رایانه اجرا می‌شود. مدیر برای هر کلاس یک بارکد (QR) می‌سازد و روی در یا دیوار کلاس نصب می‌کند؛ استاد و دانشجویان فقط با اسکن همان بارکد ورود و خروج خود را ثبت می‌کنند. بدون نیاز به دستگاه یا سخت‌افزار جداگانه.</p></div>
 <div class="card"><h2>روش استفاده</h2><ol>
@@ -183,7 +193,7 @@ nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 <li><span class="who">مدیر:</span> در تب «سوابق» ورود و خروج‌ها و فاصله هر اسکن را ببینید، خروجی CSV بگیرید و داده‌ها را با سرور همگام کنید.</li></ol></div>
 <div class="card"><h2>مزایا</h2><ul>
 <li>ثبت سریع با یک اسکن، بدون برگه و بدون صدا زدن اسامی</li>
-<li>ثبت فاصله هر اسکن از محل کلاس برای کنترل دقیق‌تر حضور</li>
+<li>ثبت فاصله هر اسکن از محل کلاس و مشخصات فنی دستگاه برای کنترل دقیق‌تر حضور</li>
 <li>استاد باید کلاس را فعال کند و خروج او، خروج همه دانشجویان را هم ثبت می‌کند</li>
 <li>کارکرد آفلاین؛ داده‌ها روی دستگاه ذخیره می‌شوند و با اتصال اینترنت خودکار با سرور همگام می‌شوند</li>
 <li>نصب روی صفحه اصلی گوشی مانند یک برنامه معمولی</li>
@@ -198,6 +208,10 @@ nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 <section id="p-dash" class="hide"><div class="card dh"><h2>داشبورد مدیریت</h2><div class="dsub">گزارش کلی کلاس‌های برگزارشده؛ آخرین بروزرسانی: <span id="dstamp"></span></div>
 <div class="drow"><div class="chips" id="dchips"></div><select id="dprof" aria-label="استاد" onchange="DP=this.value;renderDash()"></select><button class="btn sec" onclick="dashSync()">همگام‌سازی</button></div><div id="dsync"></div></div>
 <div id="dbody"></div></section>
+<!-- دانشکده‌ها -->
+<section id="p-fac" class="hide"><div class="card dh"><h2>مدیریت دانشکده‌ها</h2><div class="dsub">هر دانشکده نشانی، مدیر و داده‌های مستقل از دانشکده‌های دیگر دارد</div>
+<div class="drow"><button class="btn" onclick="facForm('new')">+ دانشکده جدید</button><button class="btn sec" onclick="renderFac(true)">بروزرسانی</button></div></div>
+<div id="fform"></div><div id="fbody"></div></section>
 <!-- مدیریت کاربران -->
 <section id="p-users" class="hide"><div class="card dh"><h2>مدیریت کاربران</h2><div class="dsub">ساخت و مدیریت حساب استاد و دانشجو؛ حساب‌ها با اینترنت بین دستگاه‌ها همگام می‌شوند</div>
 <div class="drow"><input id="uq" placeholder="جستجوی نام یا نام کاربری" oninput="renderUsers()" style="flex:2;min-width:150px"><button class="btn" onclick="userForm('new')">+ کاربر جدید</button><button class="btn sec" onclick="usersSync()">همگام‌سازی</button></div>
@@ -251,27 +265,33 @@ nav button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width
 <script src="lib/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script>
-const VERSION='2.1.0';
-const CHANGELOG=[{v:'2.1.0',d:'۱۴۰۵/۰۹/۰۷',items:['روشن بودن GPS (موقعیت مکانی) هنگام اسکن برای استاد و دانشجو اجباری شد؛ بدون آن حضور ثبت نمی‌شود','در صفحه استاد و دانشجو فهرست جلسات فعال نمایش داده می‌شود','خروج از جلسه فعال بدون نیاز به اسکن دوباره بارکد، فقط با روشن بودن GPS و زدن دکمه «خروج از جلسه»','موقعیت مکانی کلاس همراه هر جلسه ذخیره و با سرور همگام می‌شود تا خروج سریع روی هر دستگاهی ممکن باشد']},{v:'2.0.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس اکنون یک آدرس وب است (آدرس برنامه + اطلاعات کلاس)؛ با هر بارکدخوان یا دوربین گوشی، برنامه باز می‌شود','اگر کاربر قبلاً با حساب استاد یا دانشجو وارد شده باشد، حضور مستقیم و بدون اسکن دوباره ثبت می‌شود','در غیر این صورت صفحه ورود نمایش داده می‌شود و پس از ورود (یا ادامه بدون حساب) حضور ثبت می‌شود','بارکدهای قدیمی (JSON) همچنان با اسکنر داخل برنامه خوانده می‌شوند','آدرس برنامه داخل بارکد در صفحه تولید بارکد قابل تغییر است']},{v:'1.9.1',d:'۱۴۰۵/۰۹/۰۶',items:['عبارت نسخه در نوار بالا به دکمه تبدیل شد و با لمس آن صفحه تاریخچه نسخه‌ها باز می‌شود (پیوند جداگانه حذف شد)']},{v:'1.9.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه سوابق بازطراحی شد: مدیر سوابق همه اساتید و کلاس‌ها را می‌بیند؛ استاد فقط کلاس‌های خودش و دانشجو فقط ورود و خروج خودش را','گزارش و نمودار تعداد کلاس‌ها، مجموع ساعت و تعداد شرکت‌کنندگان (روزانه، هفتگی، ماهانه) برای مدیر؛ گزارش فعالیت شخصی برای استاد و دانشجو','تب سوابق برای استاد و دانشجو فعال شد و نام و شماره دانشجویی حساب‌های کاربری قابل تغییر نیست','پیوند نسخه از پایین صفحه به بالای صفحه زیر عبارت نسخه منتقل شد','آیکون برای گزینه‌های استاد، دانشجو، بارکد و سوابق (و داشبورد و کاربران)']},{v:'1.8.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه مدیریت کاربران (مخصوص مدیر): ساخت، ویرایش، فعال/غیرفعال کردن، حذف و تغییر رمز حساب استاد و دانشجو، همراه با جستجو و فیلتر','ساخت رمز تصادفی برای کاربر جدید','رمز کاربران به‌صورت هش (PBKDF2) ذخیره و با Supabase همگام می‌شود؛ حساب مدیر فقط داخل برنامه است و از طریق این صفحه یا سرور قابل ساخت نیست','استاد یا دانشجوی واردشده با حساب خود، نام و مشخصاتش خودکار در فرم ثبت حضور پر می‌شود']},{v:'1.7.0',d:'۱۴۰۵/۰۹/۰۶',items:['داشبورد مدیریت (مخصوص مدیر): گزارش کلی همه کلاس‌های برگزارشده با کارت‌های خلاصه، نمودار تعداد دانشجو در هر کلاس، نمودار زمان شروع و پایان کلاس‌ها، نمودار حضور به تفکیک استاد و جدول کامل','فیلتر بازه زمانی (امروز، ۷ و ۳۰ روز، همه) و فیلتر استاد','رفع مشکل امنیتی: نام استاد، دانشجو و شماره کلاس هنگام نمایش escape می‌شوند تا داده‌های مخرب اجرا نشوند']},{v:'1.6.0',d:'۱۴۰۵/۰۹/۰۶',items:['افزودن حساب آزمایشی استاد و دانشجو (رمزها هش‌شده)؛ استاد فقط تب استاد و دانشجو فقط تب دانشجو را می‌بیند','پر شدن خودکار نام و مشخصات حساب‌های آزمایشی در فرم ثبت حضور']},{v:'1.5.0',d:'۱۴۰۵/۰۹/۰۶',items:['استفاده از فونت فارسی وزیرمتن (داخل برنامه، بدون نیاز به اینترنت)','صفحه ورود با معرفی محصول، روش استفاده و مزایا','حساب مدیر با رمز عبور هش‌شده (PBKDF2-SHA256) در کد برنامه؛ تب‌های بارکد و سوابق فقط برای مدیر','ورود استاد و دانشجو بدون حساب برای ثبت حضور (تب استاد و دانشجو)']},{v:'1.4.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس پس از تولید در یک پنجره دیالوگ باز می‌شود','دور بارکد یک ناحیه مربعی سفید با گوشه‌های گرد قرار دارد (روی صفحه و در چاپ)','بستن پنجره با دکمه بستن، کلیک روی پس‌زمینه یا کلید Esc']},{v:'1.3.0',d:'۱۴۰۵/۰۹/۰۶',items:['فاصله فرد از محل کلاس دیگر مانع ثبت حضور نمی‌شود؛ فاصله به‌صورت متر همراه با هر ورود و خروج (استاد و دانشجو) ثبت می‌شود','نمایش فاصله در سوابق (خارج از شعاع مجاز با رنگ قرمز) و ستون فاصله در خروجی CSV','در صورت در دسترس نبودن موقعیت مکانی نیز حضور ثبت می‌شود و فاصله «نامشخص» می‌ماند','فاصله هم در پایگاه داده Supabase همگام‌سازی می‌شود']},{v:'1.2.0',d:'۱۴۰۵/۰۹/۰۵',items:['کتابخانه‌های نقشه، بارکدساز و بارکدخوان داخل برنامه قرار گرفتند (بدون نیاز به CDN)','همگام‌سازی سوابق با پایگاه داده Supabase در کنار ذخیره محلی','دانشجو و استاد می‌توانند با دو دستگاه جدا روی یک کلاس کار کنند (دریافت وضعیت کلاس از سرور هنگام اسکن)','ارسال خودکار داده‌های ذخیره‌شده در حالت آفلاین پس از اتصال مجدد و دکمه همگام‌سازی دستی در تب سوابق']},{v:'1.1.0',d:'۱۴۰۵/۰۹/۰۵',items:['کادر مربعی روی تصویر دوربین همراه با خط اسکن متحرک','افکت تشخیص بارکد (چشمک سبز، بیپ و لرزش)','افکت نتیجه ثبت: تیک سبز برای موفقیت و علامت قرمز برای خطا','خواندن بارکد فقط از داخل کادر برای سرعت و دقت بیشتر']},{v:'1.0.0',d:'۱۴۰۵/۰۹/۰۵',items:['انتشار اولیه','تولید و چاپ بارکد کلاس با موقعیت جغرافیایی و شماره کلاس','ثبت ورود/خروج استاد و دانشجو با اسکن بارکد (نوبت فرد ورود، زوج خروج)','ثبت خروج خودکار همه دانشجویان هنگام خروج استاد','نصب‌پذیر (PWA) و کارکرد آفلاین']}];
+const VERSION='3.0.0';
+const CHANGELOG=[{v:'3.0.0',d:'۱۴۰۵/۰۹/۰۸',items:['پشتیبانی از چند دانشکده: هر دانشکده نشانی اختصاصی (انتهای آدرس برنامه ?f=نام-دانشکده)، داده‌ها و مدیر مستقل دارد','تب «دانشکده‌ها» برای مدیر کل: تعریف دانشکده، تعریف مدیر هر دانشکده، فعال/غیرفعال کردن مدیر و تغییر رمز او','ثبت‌نام دانشجو و استاد در صفحه ورود هر دانشکده؛ دانشجو بلافاصله فعال می‌شود و حساب استاد پس از تأیید مدیر دانشکده فعال می‌شود','بارکد کلاس‌ها نام دانشکده را نیز در بر دارد و ثبت حضور فقط در همان دانشکده انجام می‌شود','کاربران، جلسات، داشبورد و سوابق هر دانشکده کاملاً جدا از دانشکده‌های دیگر است','هنگام ثبت حضور، مشخصات دستگاه و شبکه (مرورگر، سیستم‌عامل، دستگاه، سخت‌افزار، نوع اتصال، دقت GPS) ثبت می‌شود و استاد و مدیر آن را در سوابق می‌بینند (همراه اطلاعیه در صفحه ورود)']},{v:'2.1.0',d:'۱۴۰۵/۰۹/۰۷',items:['روشن بودن GPS (موقعیت مکانی) هنگام اسکن برای استاد و دانشجو اجباری شد؛ بدون آن حضور ثبت نمی‌شود','در صفحه استاد و دانشجو فهرست جلسات فعال نمایش داده می‌شود','خروج از جلسه فعال بدون نیاز به اسکن دوباره بارکد، فقط با روشن بودن GPS و زدن دکمه «خروج از جلسه»','موقعیت مکانی کلاس همراه هر جلسه ذخیره و با سرور همگام می‌شود تا خروج سریع روی هر دستگاهی ممکن باشد']},{v:'2.0.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس اکنون یک آدرس وب است (آدرس برنامه + اطلاعات کلاس)؛ با هر بارکدخوان یا دوربین گوشی، برنامه باز می‌شود','اگر کاربر قبلاً با حساب استاد یا دانشجو وارد شده باشد، حضور مستقیم و بدون اسکن دوباره ثبت می‌شود','در غیر این صورت صفحه ورود نمایش داده می‌شود و پس از ورود (یا ادامه بدون حساب) حضور ثبت می‌شود','بارکدهای قدیمی (JSON) همچنان با اسکنر داخل برنامه خوانده می‌شوند','آدرس برنامه داخل بارکد در صفحه تولید بارکد قابل تغییر است']},{v:'1.9.1',d:'۱۴۰۵/۰۹/۰۶',items:['عبارت نسخه در نوار بالا به دکمه تبدیل شد و با لمس آن صفحه تاریخچه نسخه‌ها باز می‌شود (پیوند جداگانه حذف شد)']},{v:'1.9.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه سوابق بازطراحی شد: مدیر سوابق همه اساتید و کلاس‌ها را می‌بیند؛ استاد فقط کلاس‌های خودش و دانشجو فقط ورود و خروج خودش را','گزارش و نمودار تعداد کلاس‌ها، مجموع ساعت و تعداد شرکت‌کنندگان (روزانه، هفتگی، ماهانه) برای مدیر؛ گزارش فعالیت شخصی برای استاد و دانشجو','تب سوابق برای استاد و دانشجو فعال شد و نام و شماره دانشجویی حساب‌های کاربری قابل تغییر نیست','پیوند نسخه از پایین صفحه به بالای صفحه زیر عبارت نسخه منتقل شد','آیکون برای گزینه‌های استاد، دانشجو، بارکد و سوابق (و داشبورد و کاربران)']},{v:'1.8.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه مدیریت کاربران (مخصوص مدیر): ساخت، ویرایش، فعال/غیرفعال کردن، حذف و تغییر رمز حساب استاد و دانشجو، همراه با جستجو و فیلتر','ساخت رمز تصادفی برای کاربر جدید','رمز کاربران به‌صورت هش (PBKDF2) ذخیره و با Supabase همگام می‌شود؛ حساب مدیر فقط داخل برنامه است و از طریق این صفحه یا سرور قابل ساخت نیست','استاد یا دانشجوی واردشده با حساب خود، نام و مشخصاتش خودکار در فرم ثبت حضور پر می‌شود']},{v:'1.7.0',d:'۱۴۰۵/۰۹/۰۶',items:['داشبورد مدیریت (مخصوص مدیر): گزارش کلی همه کلاس‌های برگزارشده با کارت‌های خلاصه، نمودار تعداد دانشجو در هر کلاس، نمودار زمان شروع و پایان کلاس‌ها، نمودار حضور به تفکیک استاد و جدول کامل','فیلتر بازه زمانی (امروز، ۷ و ۳۰ روز، همه) و فیلتر استاد','رفع مشکل امنیتی: نام استاد، دانشجو و شماره کلاس هنگام نمایش escape می‌شوند تا داده‌های مخرب اجرا نشوند']},{v:'1.6.0',d:'۱۴۰۵/۰۹/۰۶',items:['افزودن حساب آزمایشی استاد و دانشجو (رمزها هش‌شده)؛ استاد فقط تب استاد و دانشجو فقط تب دانشجو را می‌بیند','پر شدن خودکار نام و مشخصات حساب‌های آزمایشی در فرم ثبت حضور']},{v:'1.5.0',d:'۱۴۰۵/۰۹/۰۶',items:['استفاده از فونت فارسی وزیرمتن (داخل برنامه، بدون نیاز به اینترنت)','صفحه ورود با معرفی محصول، روش استفاده و مزایا','حساب مدیر با رمز عبور هش‌شده (PBKDF2-SHA256) در کد برنامه؛ تب‌های بارکد و سوابق فقط برای مدیر','ورود استاد و دانشجو بدون حساب برای ثبت حضور (تب استاد و دانشجو)']},{v:'1.4.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس پس از تولید در یک پنجره دیالوگ باز می‌شود','دور بارکد یک ناحیه مربعی سفید با گوشه‌های گرد قرار دارد (روی صفحه و در چاپ)','بستن پنجره با دکمه بستن، کلیک روی پس‌زمینه یا کلید Esc']},{v:'1.3.0',d:'۱۴۰۵/۰۹/۰۶',items:['فاصله فرد از محل کلاس دیگر مانع ثبت حضور نمی‌شود؛ فاصله به‌صورت متر همراه با هر ورود و خروج (استاد و دانشجو) ثبت می‌شود','نمایش فاصله در سوابق (خارج از شعاع مجاز با رنگ قرمز) و ستون فاصله در خروجی CSV','در صورت در دسترس نبودن موقعیت مکانی نیز حضور ثبت می‌شود و فاصله «نامشخص» می‌ماند','فاصله هم در پایگاه داده Supabase همگام‌سازی می‌شود']},{v:'1.2.0',d:'۱۴۰۵/۰۹/۰۵',items:['کتابخانه‌های نقشه، بارکدساز و بارکدخوان داخل برنامه قرار گرفتند (بدون نیاز به CDN)','همگام‌سازی سوابق با پایگاه داده Supabase در کنار ذخیره محلی','دانشجو و استاد می‌توانند با دو دستگاه جدا روی یک کلاس کار کنند (دریافت وضعیت کلاس از سرور هنگام اسکن)','ارسال خودکار داده‌های ذخیره‌شده در حالت آفلاین پس از اتصال مجدد و دکمه همگام‌سازی دستی در تب سوابق']},{v:'1.1.0',d:'۱۴۰۵/۰۹/۰۵',items:['کادر مربعی روی تصویر دوربین همراه با خط اسکن متحرک','افکت تشخیص بارکد (چشمک سبز، بیپ و لرزش)','افکت نتیجه ثبت: تیک سبز برای موفقیت و علامت قرمز برای خطا','خواندن بارکد فقط از داخل کادر برای سرعت و دقت بیشتر']},{v:'1.0.0',d:'۱۴۰۵/۰۹/۰۵',items:['انتشار اولیه','تولید و چاپ بارکد کلاس با موقعیت جغرافیایی و شماره کلاس','ثبت ورود/خروج استاد و دانشجو با اسکن بارکد (نوبت فرد ورود، زوج خروج)','ثبت خروج خودکار همه دانشجویان هنگام خروج استاد','نصب‌پذیر (PWA) و کارکرد آفلاین']}];
 const $=id=>document.getElementById(id);
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db=JSON.parse(localStorage.getItem('cls_db')||'null')||{sessions:[],radius:100,profile:{}};
 const save=()=>localStorage.setItem('cls_db',JSON.stringify(db));
 const fa=t=>new Date(t).toLocaleString('fa-IR');
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+/* دانشکده */
+let FSLUG='';try{const qp=new URLSearchParams(location.search);if(qp.has('f')){FSLUG=(qp.get('f')||'').toLowerCase();if(!/^[a-z0-9-]{2,40}$/.test(FSLUG))FSLUG='';localStorage.setItem('cls_f',FSLUG)}else FSLUG=localStorage.getItem('cls_f')||''}catch(e){}
+db.faculties=db.faculties||[];
+const facBySlug=x=>db.faculties.find(f=>f.slug===x)||null,facById=i=>db.faculties.find(f=>f.id===i)||null;
+const getFac=()=>FSLUG?facBySlug(FSLUG):null;
 
 /* ناوبری */
-const ALL=[['dash','داشبورد'],['prof','استاد'],['stu','دانشجو'],['gen','بارکد'],['log','سوابق'],['users','کاربران'],['about','نسخه']];
+const ALL=[['dash','داشبورد'],['prof','استاد'],['stu','دانشجو'],['gen','بارکد'],['log','سوابق'],['fac','دانشکده‌ها'],['users','کاربران'],['about','نسخه']];
 const ICONS={dash:'<rect x="3" y="12" width="4" height="9" rx="1"/><rect x="10" y="7" width="4" height="14" rx="1"/><rect x="17" y="3" width="4" height="18" rx="1"/>',
 prof:'<rect x="3" y="3" width="18" height="11" rx="2"/><path d="M12 14v4M8 21l4-3 4 3M7 8h6M7 11h10"/>',
 stu:'<path d="M22 9 12 4 2 9l10 5 10-5z"/><path d="M6 11v5c0 1.5 3 3 6 3s6-1.5 6-3v-5M22 9v6"/>',
 gen:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01M14 14h3v3h-3zM20 14v.01M20 17v4M14 20.5h3"/>',
 log:'<path d="M3 12a9 9 0 1 0 3-6.7M3 4v5h5"/><path d="M12 7v5l3 2"/>',
+fac:'<path d="M3 21h18M5 21V8l7-5 7 5v13M9 21v-6h6v6M9 11h.01M15 11h.01"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><circle cx="17" cy="9" r="2.5"/><path d="M17 14c3 0 5 2 5 5"/>'};
 let TABS=ALL;
 function tab(t){if(!TABS.some(x=>x[0]===t))return;ALL.forEach(x=>{$('p-'+x[0]).classList.toggle('hide',x[0]!==t)});
 document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
-if(t==='log')renderLogs();if(t==='gen')initMap();if(t==='dash')renderDash();if(t==='users')renderUsers();if(t==='prof')renderActive('prof');if(t==='stu')renderActive('stu');if((t==='prof'||t==='stu')&&navigator.onLine!==false)tmo(pull(),5000).then(()=>renderActive(t)).catch(()=>{})}
+if(t==='log')renderLogs();if(t==='gen')initMap();if(t==='dash')renderDash();if(t==='users')renderUsers();if(t==='fac')renderFac();if(t==='prof')renderActive('prof');if(t==='stu')renderActive('stu');if((t==='prof'||t==='stu')&&navigator.onLine!==false)tmo(pull(),5000).then(()=>renderActive(t)).catch(()=>{})}
 
 /* ورود */
 const AUTH={it:150000,users:[
@@ -285,30 +305,40 @@ const PRE={prof:{pName:'استاد آزمایشی',pCourse:'درس آزمایش�
 const rd=k=>{try{return sessionStorage.getItem(k)||localStorage.getItem(k)||''}catch(e){return ''}};
 let sess=null;try{sess=JSON.parse(rd('cls_sess')||'null')}catch(e){}
 if(sess&&!['admin','prof','stu','guest'].includes(sess.r))sess=null;
+if(sess&&FSLUG&&sess.r!=='guest'&&!sess.su&&(sess.fs||'')!==FSLUG)sess=null;
 let role=sess?sess.r:'',fails=0;
-function setRole(r,remember,pre){role=r;sess=r?{r,p:pre||{}}:null;try{['sessionStorage','localStorage'].forEach(k=>window[k].removeItem('cls_sess'));if(r)(remember?localStorage:sessionStorage).setItem('cls_sess',JSON.stringify(sess))}catch(e){}applyRole();runPending()}
+function setRole(r,remember,pre,fx){fx=fx||{};role=r;sess=r?{r,p:pre||{},fid:fx.fid||null,fs:fx.fs||'',su:!!fx.su}:null;try{['sessionStorage','localStorage'].forEach(k=>window[k].removeItem('cls_sess'));if(r)(remember?localStorage:sessionStorage).setItem('cls_sess',JSON.stringify(sess))}catch(e){}applyRole();runPending()}
 const ROLETABS={admin:null,prof:['prof','log','about'],stu:['stu','log','about'],guest:['prof','stu','log','about']};
-function applyRole(){const rt=ROLETABS[role];TABS=rt?ALL.filter(x=>rt.includes(x[0])):ALL;
+function applyRole(){const rt=ROLETABS[role];TABS=rt?ALL.filter(x=>rt.includes(x[0])):ALL.filter(x=>x[0]!=='fac'||(sess&&sess.su));
 if(sess&&sess.p)Object.entries(sess.p).forEach(([k,v])=>{if(['pName','pCourse','sName','sId'].includes(k)){$(k).value=v;db.profile[k]=v}});save();renderActive('prof');renderActive('stu');
 ['pName','sName','sId'].forEach(k=>{$(k).readOnly=!!(sess&&(sess.r==='prof'||sess.r==='stu')&&sess.p&&sess.p[k]!=null)});
 $('nav').innerHTML=TABS.filter(t=>t[0]!=='about').map(t=>`<button data-t="${t[0]}" onclick="tab('${t[0]}')"><svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[t[0]]}</svg><span>${t[1]}</span></button>`).join('');
 document.body.classList.toggle('nologin',!role);$('lo').textContent=role==='guest'?'ورود به حساب':'خروج';
-if(role)tab(TABS[0][0]);else scrollTo(0,0)}
+paintFac();if(role)tab(TABS[0][0]);else scrollTo(0,0)}
+const cf=()=>(sess&&sess.fid)||null;
+const inF=x=>role==='guest'||(x.fid||null)===cf();
+const SS=()=>db.sessions.filter(inF);
 async function verifyUser(u,pw){
-for(const x of AUTH.users)if((await derive(u,pw,x.s))===x.h)return{r:x.r,p:PRE[x.r]||{}};
-const un=u.toLowerCase();
-for(const x of db.users){if(x.deleted||!x.active||!['prof','stu'].includes(x.role)||x.username!==un)continue;
- if((await derive(x.username,pw,x.salt))===x.hash)return{r:x.role,p:x.role==='prof'?{pName:x.name,pCourse:x.extra}:{sName:x.name,sId:x.extra}}}
-return null}
+const F=getFac(),fid=F?F.id:null,fs=F?F.slug:'';
+for(const x of AUTH.users){if(x.r!=='admin'&&FSLUG)continue;if((await derive(u,pw,x.s))===x.h)return x.r==='admin'?{r:'admin',p:{},fx:{fid,fs,su:true}}:{r:x.r,p:PRE[x.r]||{},fx:{}}}
+if(FSLUG&&!F)return null;
+const un=u.toLowerCase();let wrong=false;
+for(const x of db.users){if(x.deleted||!['admin','prof','stu'].includes(x.role)||x.username!==un)continue;
+ if((await derive(x.username,pw,x.salt))!==x.hash)continue;
+ if((x.fid||null)!==fid){wrong=true;continue}
+ if(!x.active)return{err:x.role==='prof'?'pend':'off'};
+ return{r:x.role,p:x.role==='prof'?{pName:x.name,pCourse:x.extra}:x.role==='stu'?{sName:x.name,sId:x.extra}:{},fx:{fid,fs}}}
+return wrong?{err:'fac'}:null}
 async function doLogin(){const u=$('lUser').value.trim(),pw=$('lPass').value;
 let lk=0;try{lk=+localStorage.getItem('cls_lock')||0}catch(e){}
 if(Date.now()<lk)return msg('m-login','به دلیل تلاش‌های ناموفق، چند ثانیه صبر کنید و دوباره امتحان کنید','err');
 if(!u||!pw)return msg('m-login','نام کاربری و رمز عبور را وارد کنید','err');
-if(navigator.onLine!==false)try{await tmo(pullUsers(),4000)}catch(e){}
+if(navigator.onLine!==false){try{if(FSLUG&&!getFac())await tmo(pullFaculties(),4000)}catch(e){}try{await tmo(pullUsers(),4000)}catch(e){}}
 let who=null;try{who=await verifyUser(u,pw)}catch(e){return msg('m-login','مرورگر از رمزنگاری پشتیبانی نمی‌کند (برنامه باید با https باز شود)','err')}
-if(who){fails=0;$('lPass').value='';$('m-login').innerHTML='';setRole(who.r,$('lRem').checked,who.p)}
-else{if(++fails>=5){fails=0;try{localStorage.setItem('cls_lock',Date.now()+30000)}catch(e){}}msg('m-login','نام کاربری یا رمز عبور اشتباه است یا حساب غیرفعال است','err')}}
-const guestEnter=()=>setRole('guest',false,{});
+if(who&&who.err){const E={fac:'این حساب متعلق به دانشکده دیگری است؛ از نشانی دانشکده خود وارد شوید',pend:'حساب شما هنوز توسط مدیر دانشکده تأیید نشده است',off:'حساب شما غیرفعال است'};return msg('m-login',E[who.err],'err')}
+if(who){fails=0;$('lPass').value='';$('m-login').innerHTML='';setRole(who.r,$('lRem').checked,who.p,who.fx)}
+else{if(++fails>=5){fails=0;try{localStorage.setItem('cls_lock',Date.now()+30000)}catch(e){}}msg('m-login','نام کاربری یا رمز عبور اشتباه است (حساب دانشکده‌ها فقط از نشانی همان دانشکده وارد می‌شود)','err')}}
+const guestEnter=()=>{const F=getFac();setRole('guest',false,{},{fid:F?F.id:null,fs:F?F.slug:''})};
 const logout=()=>setRole('',false,{});
 
 /* نسخه */
@@ -337,7 +367,8 @@ if(n.length>40)return msg('m-gen','شماره کلاس حداکثر ۴۰ نوی�
 let base;try{const u=new URL($('gUrl').value.trim()||DEFAULT_URL);u.search='';u.hash='';base=u.href}catch(e){return msg('m-gen','آدرس وب برنامه معتبر نیست','err')}
 if(!/^https?:/.test(base))return msg('m-gen','آدرس برنامه باید با https شروع شود','err');
 db.appUrl=base;save();$('gUrl').value=base;
-const payload=base+'?c='+encodeURIComponent(n)+'&lat='+lat.toFixed(6)+'&lng='+lng.toFixed(6);
+const GF=facById(cf());
+const payload=base+'?c='+encodeURIComponent(n)+'&lat='+lat.toFixed(6)+'&lng='+lng.toFixed(6)+(GF?'&f='+GF.slug:'');
 ['qrbox','qrbox2'].forEach(id=>{$(id).innerHTML='';new QRCode($(id),{text:payload,width:id==='qrbox'?360:280,height:id==='qrbox'?360:280,correctLevel:QRCode.CorrectLevel.M})});
 $('pTitle').textContent='کلاس شماره '+n;$('qTitle').textContent='کلاس شماره '+n;
 $('qrdlg').classList.add('show');msg('m-gen','بارکد تولید شد','ok')}
@@ -351,22 +382,26 @@ function msg(id,t,c){$(id).innerHTML=`<div class="msg ${c}">${esc(t)}</div>`;if(
 const SB=window.CLASSQR_SUPABASE||{};
 const sb=(window.supabase&&SB.url&&SB.key)?window.supabase.createClient(SB.url,SB.key,{auth:{persistSession:false,autoRefreshToken:false}}):null;
 db.dirty=db.dirty||{};db.udirty=db.udirty||{};db.users=db.users||[];
+async function pullFaculties(){if(!sb)return;const r=await sb.from('classqr_faculties').select('*').limit(500);if(r.error)throw r.error;db.faculties=r.data.map(x=>({id:x.id,slug:x.slug,name:x.name}));save();paintFac()}
 const setSync=(t,c)=>['syncst','dsync','usync'].forEach(id=>{const e=$(id);if(e)e.innerHTML=t?`<div class="msg ${c||''}">${t}</div>`:''});
 const tmo=(p,ms)=>Promise.race([p,new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),ms))]);
 function mergeRemote(ss,evs){
 ss.forEach(r=>{let s=db.sessions.find(x=>x.id===r.id);
- if(!s){db.sessions.push({id:r.id,cls:r.cls,prof:r.prof,course:r.course,start:+r.start_at,end:r.end_at==null?null:+r.end_at,sd:r.start_dist_m,ed:r.end_dist_m,lat:r.lat,lng:r.lng,students:[]})}
+ if(!s){db.sessions.push({id:r.id,cls:r.cls,prof:r.prof,course:r.course,start:+r.start_at,end:r.end_at==null?null:+r.end_at,sd:r.start_dist_m,ed:r.end_dist_m,lat:r.lat,lng:r.lng,fid:r.faculty_id||null,sdev:r.start_dev||null,edev:r.end_dev||null,students:[]})}
  else{if(s.end==null&&r.end_at!=null){s.end=+r.end_at;s.ed=r.end_dist_m}
   if(s.sd==null&&r.start_dist_m!=null)s.sd=r.start_dist_m;
-  if(s.lat==null&&r.lat!=null){s.lat=r.lat;s.lng=r.lng}}});
+  if(s.lat==null&&r.lat!=null){s.lat=r.lat;s.lng=r.lng}
+  if(s.sdev==null&&r.start_dev)s.sdev=r.start_dev;if(s.edev==null&&r.end_dev)s.edev=r.end_dev}});
 evs.forEach(e=>{const s=db.sessions.find(x=>x.id===e.session_id);if(!s)return;
  let t=s.students.find(x=>x.id===e.student_id);if(!t){t={id:e.student_id,name:e.student_name,ev:[]};s.students.push(t)}
- const pr=t.ev.map((x,i)=>[x,(t.dist&&t.dist[i])??null]),k=pr.find(x=>x[0]===+e.ts);
- if(k){if(k[1]==null)k[1]=e.dist_m}else pr.push([+e.ts,e.dist_m]);
- pr.sort((a,b)=>a[0]-b[0]);t.ev=pr.map(x=>x[0]);t.dist=pr.map(x=>x[1]??null)});
+ const pr=t.ev.map((x,i)=>[x,(t.dist&&t.dist[i])??null,(t.devs&&t.devs[i])??null]),k=pr.find(x=>x[0]===+e.ts);
+ if(k){if(k[1]==null)k[1]=e.dist_m;if(k[2]==null)k[2]=e.device||null}else pr.push([+e.ts,e.dist_m,e.device||null]);
+ pr.sort((a,b)=>a[0]-b[0]);t.ev=pr.map(x=>x[0]);t.dist=pr.map(x=>x[1]??null);t.devs=pr.map(x=>x[2]??null)});
 db.sessions.sort((a,b)=>a.start-b.start)}
-async function pull(cls){if(!sb)return;
+async function pull(cls,fid){if(!sb)return;
 let q=sb.from('classqr_sessions').select('*').order('start_at',{ascending:false});
+if(fid===undefined)fid=(sess&&role!=='guest')?cf():(getFac()?getFac().id:undefined);
+if(fid===null)q=q.is('faculty_id',null);else if(fid)q=q.eq('faculty_id',fid);
 q=cls?q.eq('cls',cls).limit(5):q.limit(500);
 const a=await q;if(a.error)throw a.error;
 const ids=a.data.map(r=>r.id),ev=[];
@@ -379,9 +414,9 @@ function push(){if(!sb)return Promise.resolve();
 if(pushing)return pushing.then(()=>push());
 const me=pushing=(async()=>{try{await 0;const ids=Object.keys(db.dirty);if(!ids.length)return;
  const ss=db.sessions.filter(s=>db.dirty[s.id]);
- if(ss.length){let r=await sb.from('classqr_sessions').upsert(ss.map(s=>({id:s.id,cls:s.cls,prof:s.prof,course:s.course||'',start_at:s.start,start_dist_m:s.sd??null,end_at:null,lat:s.lat??null,lng:s.lng??null})),{onConflict:'id',ignoreDuplicates:true});if(r.error)throw r.error;
-  for(const s of ss.filter(s=>s.end!=null)){r=await sb.from('classqr_sessions').update({end_at:s.end,end_dist_m:s.ed??null}).eq('id',s.id).is('end_at',null);if(r.error)throw r.error}}
- const ev=[];ss.forEach(s=>s.students.forEach(t=>t.ev.forEach((ts,i)=>ev.push({id:s.id+':'+t.id+':'+ts,session_id:s.id,student_id:t.id,student_name:t.name,ts,dist_m:(t.dist&&t.dist[i])??null}))));
+ if(ss.length){let r=await sb.from('classqr_sessions').upsert(ss.map(s=>({id:s.id,cls:s.cls,prof:s.prof,course:s.course||'',start_at:s.start,start_dist_m:s.sd??null,end_at:null,lat:s.lat??null,lng:s.lng??null,faculty_id:s.fid||null,start_dev:s.sdev??null})),{onConflict:'id',ignoreDuplicates:true});if(r.error)throw r.error;
+  for(const s of ss.filter(s=>s.end!=null)){r=await sb.from('classqr_sessions').update({end_at:s.end,end_dist_m:s.ed??null,end_dev:s.edev??null}).eq('id',s.id).is('end_at',null);if(r.error)throw r.error}}
+ const ev=[];ss.forEach(s=>s.students.forEach(t=>t.ev.forEach((ts,i)=>ev.push({id:s.id+':'+t.id+':'+ts,session_id:s.id,student_id:t.id,student_name:t.name,ts,dist_m:(t.dist&&t.dist[i])??null,device:(t.devs&&t.devs[i])??null}))));
  for(let i=0;i<ev.length;i+=200){const r=await sb.from('classqr_events').upsert(ev.slice(i,i+200),{onConflict:'id',ignoreDuplicates:true});if(r.error)throw r.error}
  ids.forEach(k=>{if(ss.some(s=>s.id===k))delete db.dirty[k]});save()}finally{if(pushing===me)pushing=null}})();
 return me}
@@ -421,43 +456,73 @@ requestAnimationFrame(loop)}
 
 const dist=(a,b,c,d)=>{const R=6371000,t=Math.PI/180,x=(c-a)*t,y=(d-b)*t;
 const h=Math.sin(x/2)**2+Math.cos(a*t)*Math.cos(c*t)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+async function collectDev(p){const n=navigator,d={};try{
+d.ua=n.userAgent;const u=n.userAgentData;
+if(u){let h={};try{h=await tmo(u.getHighEntropyValues(['platform','platformVersion','architecture','bitness','model','fullVersionList']),1500)}catch(e){}
+ d.br=(h.fullVersionList||u.brands||[]).filter(b=>!/not.?a.?brand/i.test(b.brand)).map(b=>b.brand+' '+b.version).join(', ');
+ d.os=[h.platform||u.platform,h.platformVersion].filter(Boolean).join(' ');
+ d.dv=[u.mobile?'موبایل':'رایانه',h.model,h.architecture&&h.architecture+(h.bitness?'/'+h.bitness+'bit':'')].filter(Boolean).join(' · ')}
+if(!d.br){const m=n.userAgent.match(/(Edg|OPR|Chrome|Firefox|Safari|SamsungBrowser)\/([\d.]+)/);d.br=m?m[1]+' '+m[2]:''}
+if(!d.os)d.os=(n.userAgent.match(/\(([^)]+)\)/)||[])[1]||n.platform||'';
+if(!d.dv)d.dv=/Mobi|Android|iPhone/.test(n.userAgent)?'موبایل':'رایانه';
+d.cpu=n.hardwareConcurrency?n.hardwareConcurrency+' هسته':'';d.mem=n.deviceMemory?'≈'+n.deviceMemory+' GB':'';
+d.scr=`${screen.width}×${screen.height} @${devicePixelRatio}x · ${screen.colorDepth}bit · viewport ${innerWidth}×${innerHeight}`;
+d.touch=n.maxTouchPoints+' نقطه';
+try{const c=document.createElement('canvas').getContext('webgl'),e=c&&c.getExtension('WEBGL_debug_renderer_info');d.gpu=e?c.getParameter(e.UNMASKED_RENDERER_WEBGL):''}catch(e){}
+const c=n.connection||n.mozConnection||n.webkitConnection;
+d.net=c?[c.type,c.effectiveType,c.downlink!=null&&c.downlink+' Mbps',c.rtt!=null&&'RTT '+c.rtt+'ms',c.saveData&&'data-saver'].filter(Boolean).join(' · '):'';
+d.on=n.onLine?'آنلاین':'آفلاین';
+try{if(n.getBattery){const b=await tmo(n.getBattery(),800);d.bat=Math.round(b.level*100)+'%'+(b.charging?' (در حال شارژ)':'')}}catch(e){}
+d.lang=(n.languages&&n.languages.length?n.languages:[n.language]).join(', ');d.tz=Intl.DateTimeFormat().resolvedOptions().timeZone;
+if(p&&p.coords){const k=p.coords;d.acc=Math.round(k.accuracy)+' متر'+(k.altitude!=null?' · ارتفاع '+Math.round(k.altitude)+'m':'')+(k.speed!=null?' · سرعت '+(+k.speed).toFixed(1)+'m/s':'')}
+d.pwa=(matchMedia('(display-mode: standalone)').matches||n.standalone)?'نصب‌شده':'مرورگر'
+}catch(e){}
+Object.keys(d).forEach(k=>{if(d[k]===''||d[k]==null)delete d[k]});return d}
+const DL=[['br','مرورگر'],['os','سیستم‌عامل'],['dv','دستگاه'],['cpu','پردازنده'],['mem','حافظه'],['scr','صفحه نمایش'],['gpu','کارت گرافیک'],['net','شبکه'],['on','وضعیت اتصال'],['bat','باتری'],['lang','زبان'],['tz','منطقه زمانی'],['touch','لمس'],['acc','دقت GPS'],['pwa','حالت اجرا'],['ua','User-Agent']];
+const devTxt=(d,lb)=>{if(!d)return '';const L=DL.filter(x=>d[x[0]]);return L.length?`<details class="dev"><summary>${esc(lb||'مشخصات دستگاه')}</summary>${L.map(x=>`<div><small>${esc(x[1])}:</small> <span dir="ltr">${esc(d[x[0]])}</span></div>`).join('')}</details>`:''};
+const devStr=d=>d?DL.filter(x=>d[x[0]]).map(x=>x[1]+': '+d[x[0]]).join('؛ '):'';
 function getPos(){return new Promise((ok,no)=>navigator.geolocation.getCurrentPosition(ok,no,{enableHighAccuracy:true,timeout:15000}))}
 
-function addEv(t,ts,m){t.dist=t.dist||[];while(t.dist.length<t.ev.length)t.dist.push(null);t.ev.push(ts);t.dist.push(m)}
+function addEv(t,ts,m,dv){t.dist=t.dist||[];t.devs=t.devs||[];while(t.dist.length<t.ev.length)t.dist.push(null);while(t.devs.length<t.ev.length)t.devs.push(null);t.ev.push(ts);t.dist.push(m);t.devs.push(dv||null)}
 const dtag=m=>m==null?'':` <span style="color:var(${m>(db.radius||100)?'--err':'--mut'})">(${m} متر)</span>`;
 const dtxt=m=>m==null?'':` (${m} متر)`;
 const DEFAULT_URL='https://myaghoubi.github.io/ClassQR/';
+const okF=x=>/^[a-z0-9-]{2,40}$/.test(x||'')?x:'';
 function parseCls(text){
-try{const d=JSON.parse(text);if(d&&d.t==='CLS'&&d.n!=null&&isFinite(+d.lat)&&isFinite(+d.lng)&&String(d.n).length<=40)return{n:String(d.n),lat:+d.lat,lng:+d.lng}}catch(e){}
+try{const d=JSON.parse(text);if(d&&d.t==='CLS'&&d.n!=null&&isFinite(+d.lat)&&isFinite(+d.lng)&&String(d.n).length<=40)return{n:String(d.n),lat:+d.lat,lng:+d.lng,f:okF(d.f)}}catch(e){}
 try{const u=new URL(text),n=u.searchParams.get('c'),a=u.searchParams.get('lat'),o=u.searchParams.get('lng');
- if(n&&n.length<=40&&a!==null&&o!==null&&a!==''&&o!==''&&isFinite(+a)&&isFinite(+o))return{n,lat:+a,lng:+o}}catch(e){}
+ if(n&&n.length<=40&&a!==null&&o!==null&&a!==''&&o!==''&&isFinite(+a)&&isFinite(+o))return{n,lat:+a,lng:+o,f:okF((u.searchParams.get('f')||'').toLowerCase())}}catch(e){}
 return null}
 async function onScan(text){const out='m-'+mode;afterScan=true;fx('busy','در حال بررسی موقعیت...');
 const d=parseCls(text);if(!d)return msg(out,'بارکد معتبر نیست','err');
+let bf=null;
+if(d.f){let F=facBySlug(d.f);if(!F&&sb&&navigator.onLine!==false)try{await tmo(pullFaculties(),5000)}catch(e){}F=facBySlug(d.f);if(!F)return msg(out,'دانشکدهٔ مربوط به این بارکد شناخته نشد','err');bf=F.id}
+if(role!=='guest'&&bf!==cf())return msg(out,'این بارکد متعلق به دانشکده دیگری است','err');
+const eff=role==='guest'?bf:cf();
 let p;try{p=await getPos()}catch(e){return msg(out,'روشن بودن GPS (موقعیت مکانی) برای ثبت حضور الزامی است؛ آن را فعال کنید و دوباره اسکن کنید','err')}
-const m=Math.round(dist(p.coords.latitude,p.coords.longitude,d.lat,d.lng));
+const m=Math.round(dist(p.coords.latitude,p.coords.longitude,d.lat,d.lng)),dv=await collectDev(p);
 const dt=` — فاصله حدود ${m} متر${m>(db.radius||100)?' (خارج از شعاع مجاز)':''}`;
-if(navigator.onLine!==false)try{await tmo(pull(d.n),4000)}catch(e){}
-const now=Date.now(),act=db.sessions.find(s=>s.cls===d.n&&!s.end);
+if(navigator.onLine!==false)try{await tmo(pull(d.n,eff),4000)}catch(e){}
+const now=Date.now(),act=db.sessions.find(s=>s.cls===d.n&&!s.end&&(s.fid||null)===eff);
 if(mode==='prof'){const name=$('pName').value.trim();
- if(!act){const ns={id:uid(),cls:d.n,prof:name,course:$('pCourse').value.trim(),start:now,end:null,sd:m,ed:null,lat:d.lat,lng:d.lng,students:[]};db.sessions.push(ns);touch(ns);
+ if(!act){const ns={id:uid(),cls:d.n,prof:name,course:$('pCourse').value.trim(),start:now,end:null,sd:m,ed:null,lat:d.lat,lng:d.lng,fid:eff,sdev:dv,students:[]};db.sessions.push(ns);touch(ns);
   renderActive('prof');renderActive('stu');return msg(out,`ورود استاد ثبت شد؛ کلاس ${d.n} از اکنون در اختیار شماست${dt}`,'ok')}
  if(act.prof!==name)return msg(out,`این کلاس هم‌اکنون در اختیار «${act.prof}» است`,'err');
- act.end=now;act.ed=m;act.students.forEach(s=>{if(s.ev.length%2)addEv(s,now,null)});touch(act);
+ act.end=now;act.ed=m;act.edev=dv;act.students.forEach(s=>{if(s.ev.length%2)addEv(s,now,null)});touch(act);
  renderActive('prof');renderActive('stu');return msg(out,'خروج استاد ثبت شد و خروج همه دانشجویان نیز ثبت گردید'+dt,'ok')}
 if(!act)return msg(out,'در حال حاضر استادی این کلاس را فعال نکرده است','err');
 const id=$('sId').value.trim();let s=act.students.find(x=>x.id===id);
 if(!s){s={id,name:$('sName').value.trim(),ev:[]};act.students.push(s)}
-addEv(s,now,m);touch(act);
+addEv(s,now,m,dv);touch(act);
 msg(out,(s.ev.length%2?`ورود شما ثبت شد (${fa(now)})`:`خروج شما ثبت شد (${fa(now)})`)+dt,'ok');renderActive('prof');renderActive('stu')}
 
 /* خروج سریع بدون اسکن دوباره */
 function renderActive(m){const el=$(m==='prof'?'pact':'sact');if(!el)return;
 if(m==='prof'){const name=$('pName').value.trim();
- const list=name?db.sessions.filter(s=>!s.end&&s.prof===name):[];
+ const list=name?SS().filter(s=>!s.end&&s.prof===name):[];
  el.innerHTML=list.length?list.map(s=>`<div class="sess"><b>کلاس ${esc(s.cls)}</b> — ${esc(s.course)}<br><small>ورود: ${fa(s.start)}</small><div class="row"><button class="btn sec" onclick="quickExit('prof','${esc(s.id)}')">خروج از جلسه</button></div></div>`).join(''):`<div class="act-empty">${name?'در حال حاضر جلسه فعالی برای شما ثبت نشده است':'برای دیدن جلسات فعال، نام استاد را وارد کنید'}</div>`}
 else{const id=$('sId').value.trim();
- const list=id?db.sessions.filter(s=>!s.end&&s.students.some(t=>t.id===id&&t.ev.length%2)):[];
+ const list=id?SS().filter(s=>!s.end&&s.students.some(t=>t.id===id&&t.ev.length%2)):[];
  el.innerHTML=list.length?list.map(s=>{const t=s.students.find(x=>x.id===id);return `<div class="sess"><b>کلاس ${esc(s.cls)}</b> — ${esc(s.course)} — ${esc(s.prof)}<br><small>ورود: ${fa(t.ev[t.ev.length-1])}</small><div class="row"><button class="btn sec" onclick="quickExit('stu','${esc(s.id)}')">خروج از جلسه</button></div></div>`}).join(''):`<div class="act-empty">${id?'در حال حاضر جلسه فعالی برای شما ثبت نشده است':'برای دیدن جلسات فعال، شماره دانشجویی را وارد کنید'}</div>`}}
 async function quickExit(m,sid){const out='m-'+m;mode=m;afterScan=true;fx('busy','در حال بررسی موقعیت...');
 let p;try{p=await getPos()}catch(e){return msg(out,'روشن بودن GPS (موقعیت مکانی) برای ثبت خروج الزامی است؛ آن را فعال کنید و دوباره تلاش کنید','err')}
@@ -465,14 +530,15 @@ if(navigator.onLine!==false)try{await tmo(pull(),4000)}catch(e){}
 const act=db.sessions.find(s=>s.id===sid&&!s.end);
 if(!act){renderActive('prof');renderActive('stu');return msg(out,'این جلسه دیگر فعال نیست','err')}
 const dd=act.lat!=null?Math.round(dist(p.coords.latitude,p.coords.longitude,act.lat,act.lng)):null;
+const dv=await collectDev(p);
 const dt=dd==null?'':` — فاصله حدود ${dd} متر${dd>(db.radius||100)?' (خارج از شعاع مجاز)':''}`;
 const now=Date.now();
 if(m==='prof'){if(act.prof!==$('pName').value.trim())return msg(out,`این کلاس هم‌اکنون در اختیار «${act.prof}» است`,'err');
- act.end=now;act.ed=dd;act.students.forEach(s=>{if(s.ev.length%2)addEv(s,now,null)});touch(act);
+ act.end=now;act.ed=dd;act.edev=dv;act.students.forEach(s=>{if(s.ev.length%2)addEv(s,now,null)});touch(act);
  renderActive('prof');renderActive('stu');return msg(out,'خروج استاد ثبت شد و خروج همه دانشجویان نیز ثبت گردید'+dt,'ok')}
 const id=$('sId').value.trim(),s=act.students.find(x=>x.id===id);
 if(!s||!(s.ev.length%2))return msg(out,'شما در این جلسه ثبت ورود ندارید','err');
-addEv(s,now,dd);touch(act);renderActive('prof');renderActive('stu');
+addEv(s,now,dd,dv);touch(act);renderActive('prof');renderActive('stu');
 return msg(out,`خروج شما ثبت شد (${fa(now)})`+dt,'ok')}
 
 /* ثبت حضور از طریق آدرس بارکد */
@@ -485,7 +551,7 @@ function cancelPend(){clearPend();hidePbar();renderPendLogin()}
 function renderPendLogin(){const d=getPend(),e=$('lpend');if(!e)return;e.innerHTML=d&&!role?'<div class="msg ok"></div>':'';if(d&&!role)e.firstChild.textContent='برای ثبت حضور کلاس '+d.n+' وارد حساب خود شوید یا بدون حساب ادامه دهید'}
 function regPend(m){const d=getPend();if(!d)return hidePbar();tab(m);mode=m;
 const miss=needFields(m);if(miss){msg('m-'+m,miss,'err');return pbar('کلاس '+d.n+': '+miss+'، سپس «ثبت حضور» را بزنید',[['ثبت حضور',()=>regPend(m)],['لغو',cancelPend,1]])}
-clearPend();hidePbar();onScan(JSON.stringify({t:'CLS',n:d.n,lat:d.lat,lng:d.lng}))}
+clearPend();hidePbar();onScan(JSON.stringify({t:'CLS',n:d.n,lat:d.lat,lng:d.lng,f:d.f||''}))}
 function runPending(){renderPendLogin();const d=getPend();if(!d||!role)return hidePbar();
 if(role==='admin'){clearPend();hidePbar();return fx('err','حساب مدیر ثبت حضور ندارد؛ برای ثبت حضور با حساب استاد یا دانشجو وارد شوید')}
 if(role==='prof'||role==='stu')return regPend(role);
@@ -509,10 +575,10 @@ return `<div class="card"><h3 class="ct">${esc(title)}</h3><p class="cs">${esc(s
 <div class="cscroll"><div class="plot" style="min-width:${n*W}px">${[0,1,2,3,4].map(i=>`<u style="bottom:${i*25}%"></u>`).join('')}${items.map(x=>{const p=x.v/nm.max*100;return `<div class="col"><i class="bar${x.act?' act':''}" style="height:${p}%" data-tip="${esc(x.tip)}" tabindex="0"></i><em class="val" style="bottom:calc(${p}% + 3px)">${fm(x.v)}</em></div>`}).join('')}</div>
 <div class="cx" style="min-width:${n*W}px">${items.map(x=>`<div class="xl"><b>${esc(x.l1)}</b><br>${esc(x.l2||'')}</div>`).join('')}</div></div></div></div>`}
 function dashData(){const now=Date.now(),cut=DR==='today'?new Date().setHours(0,0,0,0):DR==='7'?now-7*864e5:DR==='30'?now-30*864e5:0;
-return db.sessions.filter(s=>s.start>=cut&&(DP==='all'||s.prof===DP)).sort((a,b)=>a.start-b.start)}
+return SS().filter(s=>s.start>=cut&&(DP==='all'||s.prof===DP)).sort((a,b)=>a.start-b.start)}
 function renderDash(){if(!$('dbody'))return;
 $('dchips').innerHTML=RANGES.map(r=>`<button class="chip" aria-pressed="${DR===r[0]}" onclick="DR='${r[0]}';renderDash()">${r[1]}</button>`).join('');
-const profs=[...new Set(db.sessions.map(x=>x.prof))].sort((a,b)=>a.localeCompare(b,'fa'));
+const profs=[...new Set(SS().map(x=>x.prof))].sort((a,b)=>a.localeCompare(b,'fa'));
 if(DP!=='all'&&!profs.includes(DP))DP='all';
 $('dprof').innerHTML='<option value="all">همه اساتید</option>'+profs.map(x=>`<option value="${esc(x)}"${x===DP?' selected':''}>${esc(x)}</option>`).join('');
 $('dstamp').textContent=fa(Date.now());
@@ -565,20 +631,25 @@ let UE=null,UF='all';
 const randHex=n=>[...crypto.getRandomValues(new Uint8Array(n))].map(x=>x.toString(16).padStart(2,'0')).join('');
 function genPw(){const c='abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789';return [...crypto.getRandomValues(new Uint8Array(10))].map(x=>c[x%c.length]).join('')}
 async function pullUsers(){if(!sb)return;
-const r=await sb.from('classqr_users').select('*').limit(1000);if(r.error)throw r.error;
-r.data.forEach(x=>{if(!['prof','stu'].includes(x.role))return;
- const o={id:x.id,username:x.username,role:x.role,name:x.display_name,extra:x.extra,salt:x.salt,hash:x.hash,active:!!x.active,deleted:!!x.deleted,upd:+x.updated_at};
+let q=sb.from('classqr_users').select('*').limit(1000);const F=getFac();let fid;
+if(sess&&sess.su&&!FSLUG)fid=undefined;else if(sess)fid=cf();else{if(FSLUG&&!F)return;fid=F?F.id:null}
+if(fid===null)q=q.is('faculty_id',null);else if(fid)q=q.eq('faculty_id',fid);
+const r=await q;if(r.error)throw r.error;
+r.data.forEach(x=>{if(!['prof','stu','admin'].includes(x.role))return;
+ const o={id:x.id,username:x.username,role:x.role,name:x.display_name,extra:x.extra,salt:x.salt,hash:x.hash,active:!!x.active,deleted:!!x.deleted,upd:+x.updated_at,fid:x.faculty_id||null};
  const i=db.users.findIndex(y=>y.id===o.id);
  if(i<0)db.users.push(o);
  else if(db.udirty[o.id]){if(o.upd>db.users[i].upd){db.users[i]=o;delete db.udirty[o.id]}}
  else if(o.upd>=db.users[i].upd)db.users[i]=o});save()}
+const rowOf=u=>({id:u.id,username:u.username,role:u.role,display_name:u.name,extra:u.extra||'',salt:u.salt,hash:u.hash,active:u.active,deleted:!!u.deleted,updated_at:u.upd,faculty_id:u.fid||null});
+async function userTaken(un){if(!sb||navigator.onLine===false)return false;const r=await sb.from('classqr_users').select('id').eq('username',un).eq('deleted',false).limit(1);return !!(r.data&&r.data.length)}
 async function pushUsers(){if(!sb)return;const ids=Object.keys(db.udirty);if(!ids.length)return;
-const rows=db.users.filter(u=>db.udirty[u.id]).map(u=>({id:u.id,username:u.username,role:u.role,display_name:u.name,extra:u.extra||'',salt:u.salt,hash:u.hash,active:u.active,deleted:!!u.deleted,updated_at:u.upd}));
+const rows=db.users.filter(u=>db.udirty[u.id]).map(rowOf);
 const r=await sb.from('classqr_users').upsert(rows,{onConflict:'id'});if(r.error)throw r.error;
 ids.forEach(k=>delete db.udirty[k]);save()}
-const roleFa=r=>r==='prof'?'استاد':'دانشجو';
+const roleFa=r=>r==='prof'?'استاد':r==='admin'?'مدیر':'دانشجو';
 function renderUsers(){if(!$('ulist'))return;
-const all=db.users.filter(u=>!u.deleted),q=($('uq').value||'').trim().toLowerCase();
+const all=db.users.filter(u=>!u.deleted&&u.role!=='admin'&&inF(u)),q=($('uq').value||'').trim().toLowerCase();
 const cnt={all:all.length,prof:all.filter(u=>u.role==='prof').length,stu:all.filter(u=>u.role==='stu').length,off:all.filter(u=>!u.active).length};
 $('uchips').innerHTML=[['all','همه'],['prof','استاد'],['stu','دانشجو'],['off','غیرفعال']].map(c=>`<button class="chip" aria-pressed="${UF===c[0]}" onclick="UF='${c[0]}';renderUsers()">${c[1]} (${N(cnt[c[0]])})</button>`).join('');
 const list=all.filter(u=>(UF==='all'||(UF==='off'?!u.active:u.role===UF))&&(!q||u.username.includes(q)||u.name.toLowerCase().includes(q)||(u.extra||'').toLowerCase().includes(q))).sort((a,b)=>b.upd-a.upd);
@@ -608,9 +679,9 @@ if(!nm)return msg('m-user','نام و نام خانوادگی را وارد کن
 if(role==='stu'&&!ex)return msg('m-user','شماره دانشجویی را وارد کنید','err');
 if(id==='new'&&pw.length<6||pw&&pw.length<6)return msg('m-user','رمز عبور باید حداقل ۶ نویسه باشد','err');
 try{await tmo(pullUsers(),5000)}catch(e){}
-if(db.users.some(x=>!x.deleted&&x.username===un&&x.id!==id))return msg('m-user','این نام کاربری قبلاً استفاده شده است','err');
+if(db.users.some(x=>!x.deleted&&x.username===un&&x.id!==id)||(id==='new'&&await userTaken(un)))return msg('m-user','این نام کاربری قبلاً استفاده شده است','err');
 const now=Date.now();let u;
-if(id==='new'){u={id:uid(),username:un};db.users.push(u)}else u=db.users.find(x=>x.id===id);
+if(id==='new'){u={id:uid(),username:un,fid:cf()};db.users.push(u)}else u=db.users.find(x=>x.id===id);
 Object.assign(u,{role,name:nm,extra:ex,active:ac,deleted:false,upd:now});
 try{if(pw){u.salt=randHex(16);u.hash=await derive(u.username,pw,u.salt)}}catch(e){if(id==='new')db.users.pop();return msg('m-user','ساخت رمز ممکن نشد (برنامه باید با https باز شود)','err')}
 const shown=pw&&$('fPw').type==='text'?pw:'';
@@ -622,6 +693,71 @@ function toggleUser(id){const u=db.users.find(x=>x.id===id);if(!u)return;u.activ
 function delUser(id){const u=db.users.find(x=>x.id===id);if(!u||!confirm('کاربر «'+u.name+'» حذف شود؟'))return;u.deleted=true;u.active=false;touchUser(u)}
 async function usersSync(){setSync('در حال همگام‌سازی...');try{await tmo(pullUsers(),15000);await tmo(pushUsers(),15000);renderUsers();setSync('همگام‌سازی انجام شد ('+fa(Date.now())+')','ok')}catch(e){setSync('همگام‌سازی انجام نشد؛ تغییرات روی دستگاه ذخیره‌اند و بعداً ارسال می‌شوند','err')}}
 
+/* دانشکده‌ها */
+function paintFac(){const F=getFac(),G=role?facById(cf()):F,h=document.querySelector('header h1');if(h)h.textContent='حضور و غیاب کلاس'+(G?' — '+G.name:'');
+const L=$('lfac'),Rg=$('regcard');if(!L||!Rg)return;
+if(FSLUG){if(F){L.innerHTML=`<div class="msg ok">دانشکده: <b>${esc(F.name)}</b></div>`;Rg.style.display=''}else{L.innerHTML='<div class="msg err">دانشکده‌ای با این نشانی پیدا نشد یا هنوز بارگذاری نشده است</div>';Rg.style.display='none'}}else{L.innerHTML='';Rg.style.display='none'}}
+const rRoleCh=()=>{$('rExL').textContent=$('rRole').value==='stu'?'شماره دانشجویی':'نام درس (اختیاری)'};
+async function regSelf(){const F=getFac();if(!F)return msg('m-reg','دانشکده مشخص نیست','err');
+const r=$('rRole').value,nm=$('rNm').value.trim(),ex=$('rEx').value.trim(),un=$('rUn').value.trim().toLowerCase(),pw=$('rPw').value;
+if(!nm)return msg('m-reg','نام و نام خانوادگی را وارد کنید','err');
+if(r==='stu'&&!ex)return msg('m-reg','شماره دانشجویی را وارد کنید','err');
+if(!/^[a-z0-9_.-]{3,40}$/.test(un))return msg('m-reg','نام کاربری باید ۳ تا ۴۰ نویسه و فقط شامل حروف انگلیسی کوچک، عدد، _ . - باشد','err');
+if(pw.length<6)return msg('m-reg','رمز عبور باید حداقل ۶ نویسه باشد','err');
+if(!sb||navigator.onLine===false)return msg('m-reg','برای ثبت‌نام اتصال اینترنت لازم است','err');
+try{if(await userTaken(un))return msg('m-reg','این نام کاربری قبلاً استفاده شده است','err');
+ const salt=randHex(16),u={id:uid(),username:un,role:r,name:nm,extra:ex,salt,hash:await derive(un,pw,salt),active:r==='stu',deleted:false,upd:Date.now(),fid:F.id};
+ const e=await sb.from('classqr_users').insert(rowOf(u));if(e.error)throw e.error;
+ db.users.push(u);save();['rNm','rEx','rUn','rPw'].forEach(k=>$(k).value='');
+ if(r==='stu')return setRole('stu',false,{sName:nm,sId:ex},{fid:F.id,fs:F.slug});
+ msg('m-reg','ثبت‌نام شما انجام شد؛ پس از تأیید مدیر دانشکده می‌توانید وارد شوید','ok')}
+catch(e){msg('m-reg','ثبت‌نام انجام نشد؛ اتصال را بررسی و دوباره تلاش کنید','err')}}
+function baseUrl(){try{const u=new URL(db.appUrl||(/^https?:/.test(location.protocol)?location.origin+location.pathname:DEFAULT_URL));u.search='';u.hash='';return u.href}catch(e){return DEFAULT_URL}}
+let FE=null;
+async function renderFac(force){const el=$('fbody');if(!el)return;
+if(force||!db.faculties.length)try{await tmo(pullFaculties(),8000);await tmo(pullUsers(),8000)}catch(e){}
+const base=baseUrl();
+el.innerHTML=db.faculties.length?db.faculties.map(f=>{const ad=db.users.filter(u=>u.role==='admin'&&u.fid===f.id&&!u.deleted),link=base+'?f='+f.slug;
+return `<div class="card urow"><div class="uh"><b>${esc(f.name)}</b><span class="tag">${esc(f.slug)}</span></div>
+<div class="um">نشانی: <span dir="ltr">${esc(link)}</span></div>
+<div class="uact"><button class="btn sec" data-a="copy" data-l="${esc(link)}">کپی نشانی</button><button class="btn sec" data-a="adm" data-id="${esc(f.id)}">+ مدیر جدید</button></div>
+${ad.map(u=>`<div class="um" style="margin-top:8px">مدیر: <b>${esc(u.name)}</b> (<span dir="ltr">${esc(u.username)}</span>) <span class="tag ${u.active?'':'bad'}">${u.active?'فعال':'غیرفعال'}</span> <button class="btn sec" data-a="atog" data-id="${esc(u.id)}">${u.active?'غیرفعال کردن':'فعال کردن'}</button> <button class="btn sec" data-a="apw" data-id="${esc(u.id)}">تغییر رمز</button></div>`).join('')||'<div class="um">هنوز مدیری تعریف نشده است</div>'}</div>`}).join(''):'<div class="card">هنوز دانشکده‌ای تعریف نشده است.</div>'}
+$('fbody').addEventListener('click',e=>{const b=e.target.closest('button[data-a]');if(!b)return;const a=b.dataset.a;
+if(a==='copy'){const l=b.dataset.l;(navigator.clipboard?navigator.clipboard.writeText(l):Promise.reject()).catch(()=>prompt('نشانی دانشکده',l))}
+else if(a==='adm')facForm(b.dataset.id);else if(a==='atog'||a==='apw')facAdm(a,b.dataset.id)});
+function facForm(fid){FE=fid;const f=fid==='new'?null:facById(fid);
+$('fform').innerHTML=`<div class="card frm"><b>${f?'مدیر جدید برای «'+esc(f.name)+'»':'دانشکده جدید'}</b>
+${f?'':`<label for="fSlug">نشانی اختصاصی (حروف انگلیسی کوچک، عدد و - ؛ مثال: engineering)</label><input id="fSlug" dir="ltr" autocapitalize="off"><label for="fNam">نام دانشکده</label><input id="fNam">`}
+<label for="aUn">نام کاربری مدیر</label><input id="aUn" dir="ltr" autocapitalize="off">
+<label for="aNm">نام و نام خانوادگی مدیر</label><input id="aNm">
+<label for="aPw">رمز عبور مدیر (حداقل ۶ نویسه)</label><div class="row"><input id="aPw" type="password" dir="ltr" autocomplete="new-password"><button class="btn sec" type="button" style="margin:0;flex:none" onclick="$('aPw').type='text';$('aPw').value=genPw()">رمز تصادفی</button></div>
+<div id="m-fac"></div><div class="row"><button class="btn" onclick="saveFac()">ذخیره</button><button class="btn sec" onclick="FE=null;$('fform').innerHTML=''">انصراف</button></div></div>`;
+$('fform').scrollIntoView({behavior:'smooth',block:'start'})}
+async function saveFac(){const fid=FE;if(!fid)return;
+if(!sb||navigator.onLine===false)return msg('m-fac','برای تعریف دانشکده اتصال اینترنت لازم است','err');
+let slug,name;
+if(fid==='new'){slug=$('fSlug').value.trim().toLowerCase();name=$('fNam').value.trim();
+ if(!/^[a-z0-9-]{2,40}$/.test(slug))return msg('m-fac','نشانی دانشکده باید ۲ تا ۴۰ نویسه و فقط شامل حروف انگلیسی کوچک، عدد و - باشد','err');
+ if(!name)return msg('m-fac','نام دانشکده را وارد کنید','err')}
+const un=$('aUn').value.trim().toLowerCase(),nm=$('aNm').value.trim(),pw=$('aPw').value;
+if(!/^[a-z0-9_.-]{3,40}$/.test(un))return msg('m-fac','نام کاربری مدیر نامعتبر است (۳ تا ۴۰ نویسه؛ حروف انگلیسی کوچک، عدد، _ . -)','err');
+if(!nm)return msg('m-fac','نام مدیر را وارد کنید','err');
+if(pw.length<6)return msg('m-fac','رمز عبور باید حداقل ۶ نویسه باشد','err');
+try{if(await userTaken(un))return msg('m-fac','این نام کاربری قبلاً استفاده شده است','err');
+ let F=fid==='new'?null:facById(fid);
+ if(fid==='new'){await pullFaculties();if(facBySlug(slug))return msg('m-fac','این نشانی قبلاً برای دانشکده دیگری استفاده شده است','err');
+  F={id:uid(),slug,name};const r=await sb.from('classqr_faculties').insert({id:F.id,slug:F.slug,name:F.name});if(r.error)throw r.error;db.faculties.push(F)}
+ const salt=randHex(16),u={id:uid(),username:un,role:'admin',name:nm,extra:'',salt,hash:await derive(un,pw,salt),active:true,deleted:false,upd:Date.now(),fid:F.id};
+ const r2=await sb.from('classqr_users').insert(rowOf(u));if(r2.error)throw r2.error;db.users.push(u);save();
+ const shown=$('aPw').type==='text'?pw:'';FE=null;
+ $('fform').innerHTML=`<div class="card"><div class="msg ok">ذخیره شد. نشانی دانشکده: <b dir="ltr">${esc(baseUrl()+'?f='+F.slug)}</b>${shown?' — رمز مدیر (فقط همین‌جا نمایش داده می‌شود): <b dir="ltr">'+esc(shown)+'</b>':''}</div></div>`;
+ renderFac()}
+catch(e){msg('m-fac','ذخیره انجام نشد: '+((e&&e.message)||'خطا'),'err')}}
+async function facAdm(a,id){const u=db.users.find(x=>x.id===id);if(!u)return;
+if(a==='atog')u.active=!u.active;
+else{const pw=prompt('رمز عبور جدید برای «'+u.name+'» (حداقل ۶ نویسه):');if(pw==null)return;if(pw.length<6)return alert('رمز عبور باید حداقل ۶ نویسه باشد');u.salt=randHex(16);u.hash=await derive(u.username,pw,u.salt)}
+u.upd=Date.now();db.udirty[u.id]=1;save();pushUsers().then(renderFac).catch(()=>{});renderFac()}
+
 /* سوابق و گزارش */
 let LR='all',LP='all',LPER='week',LLIM=30;
 const PER=[['day','روزانه'],['week','هفتگی'],['month','ماهانه']];
@@ -630,12 +766,12 @@ const jparts=t=>{const o={};new Intl.DateTimeFormat('en-US-u-ca-persian',{year:'
 function myRecs(){const now=Date.now(),cut=LR==='today'?new Date().setHours(0,0,0,0):LR==='7'?now-7*864e5:LR==='30'?now-30*864e5:0,inR=s=>s.start>=cut;
 const pName=role==='prof'?((sess&&sess.p&&sess.p.pName)||''):($('pName').value||'').trim(),sId=role==='stu'?((sess&&sess.p&&sess.p.sId)||''):($('sId').value||'').trim();
 let kind,recs=[];
-const asProf=()=>db.sessions.filter(s=>inR(s)&&s.prof===pName).map(s=>({s,m:durM(s,now),p:s.students.length}));
-const asStu=()=>db.sessions.filter(s=>inR(s)&&s.students.some(t=>t.id===sId)).map(s=>{const t=s.students.find(x=>x.id===sId);return{s,t,m:presence(t,s,now)}});
-if(role==='admin'){kind='prof';recs=db.sessions.filter(s=>inR(s)&&(LP==='all'||s.prof===LP)).map(s=>({s,m:durM(s,now),p:s.students.length}))}
+const asProf=()=>SS().filter(s=>inR(s)&&s.prof===pName).map(s=>({s,m:durM(s,now),p:s.students.length}));
+const asStu=()=>SS().filter(s=>inR(s)&&s.students.some(t=>t.id===sId)).map(s=>{const t=s.students.find(x=>x.id===sId);return{s,t,m:presence(t,s,now)}});
+if(role==='admin'){kind='prof';recs=SS().filter(s=>inR(s)&&(LP==='all'||s.prof===LP)).map(s=>({s,m:durM(s,now),p:s.students.length}))}
 else if(role==='prof'){kind='prof';recs=pName?asProf():[]}
 else if(role==='stu'){kind='stu';recs=sId?asStu():[]}
-else{kind=pName&&db.sessions.some(s=>s.prof===pName)?'prof':'stu';recs=kind==='prof'?asProf():(sId?asStu():[])}
+else{kind=pName&&SS().some(s=>s.prof===pName)?'prof':'stu';recs=kind==='prof'?asProf():(sId?asStu():[])}
 recs.sort((a,b)=>a.s.start-b.s.start);return{kind,recs,now,pName,sId}}
 function bucketize(recs,per,val){const key=t=>{const d=new Date(t);if(per==='month'){const j=jparts(t);return +j.year*100+ +j.month}d.setHours(0,0,0,0);if(per==='week')d.setDate(d.getDate()-((d.getDay()+1)%7));return d.getTime()};
 const B={};recs.forEach(r=>{const k=key(r.s.start),o=B[k]||(B[k]={k,t:r.s.start,n:0,h:0,p:0});o.n++;o.h+=r.m/60;o.p+=r.p||0;o.v=(o.v||0)+val(r)});
@@ -651,7 +787,7 @@ $('lgS').textContent=adm?'سوابق همه اساتید و کلاس‌ها، ه
 $('lclr').classList.toggle('hide',!adm);$('lrad').classList.toggle('hide',!adm);$('lprof').classList.toggle('hide',!adm);
 $('lchips').innerHTML=RANGES.map(r=>`<button class="chip" aria-pressed="${LR===r[0]}" onclick="LR='${r[0]}';LLIM=30;renderLogs()">${r[1]}</button>`).join('');
 $('lper').innerHTML=PER.map(r=>`<button class="chip" aria-pressed="${LPER===r[0]}" onclick="LPER='${r[0]}';renderLogs()">${r[1]}</button>`).join('');
-if(adm){const profs=[...new Set(db.sessions.map(x=>x.prof))].sort((a,b)=>a.localeCompare(b,'fa'));if(LP!=='all'&&!profs.includes(LP))LP='all';
+if(adm){const profs=[...new Set(SS().map(x=>x.prof))].sort((a,b)=>a.localeCompare(b,'fa'));if(LP!=='all'&&!profs.includes(LP))LP='all';
  $('lprof').innerHTML='<option value="all">همه اساتید</option>'+profs.map(x=>`<option value="${esc(x)}"${x===LP?' selected':''}>${esc(x)}</option>`).join('');$('radius').value=db.radius||100}
 const{kind,recs,now,pName,sId}=myRecs(),rd2=db.radius||100;
 if(!recs.length){el.innerHTML='<div class="card">'+(adm||kind==='prof'&&pName||kind==='stu'&&sId?'در این بازه سابقه‌ای ثبت نشده است. بازه را تغییر دهید یا همگام‌سازی کنید.':'برای دیدن سوابق، نام استاد یا شماره دانشجویی را در تب مربوط وارد کنید.')+'</div>';return}
@@ -679,24 +815,25 @@ if(kind==='prof'){
 const list=recs.slice().reverse(),shown=list.slice(0,LLIM);
 h+=`<div class="card"><h3 class="ct">${kind==='prof'?'فهرست کلاس‌ها':'فهرست ورود و خروج‌های من'}</h3><p class="cs">${N(shown.length)} مورد از ${N(list.length)}</p>`+shown.map(r=>{const s=r.s;
  if(kind==='prof')return `<div class="sess"><b>کلاس ${esc(s.cls)}</b> — ${esc(s.course)} — ${esc(s.prof)} <span class="tag ${s.end?'off':''}">${s.end?'پایان‌یافته':'فعال'}</span><br>
-<small>ورود: ${fa(s.start)}${dtag(s.sd)}${s.end?' | خروج: '+fa(s.end)+dtag(s.ed):''} · مدت: ${fdur(r.m)}</small>
-<details><summary>دانشجویان (${N(s.students.length)})</summary>${s.students.map(t=>`<div>${esc(t.name)} (${esc(t.id)}): ${t.ev.map((e,i)=>(i%2?'خروج ':'ورود ')+new Date(e).toLocaleTimeString('fa-IR')+dtag(t.dist&&t.dist[i])).join('، ')}</div>`).join('')||'—'}</details></div>`;
+<small>ورود: ${fa(s.start)}${dtag(s.sd)}${s.end?' | خروج: '+fa(s.end)+dtag(s.ed):''} · مدت: ${fdur(r.m)}</small>${devTxt(s.sdev,'مشخصات دستگاه استاد (ورود)')}${devTxt(s.edev,'مشخصات دستگاه استاد (خروج)')}
+<details><summary>دانشجویان (${N(s.students.length)})</summary>${s.students.map(t=>`<div>${esc(t.name)} (${esc(t.id)}): ${t.ev.map((e,i)=>(i%2?'خروج ':'ورود ')+new Date(e).toLocaleTimeString('fa-IR')+dtag(t.dist&&t.dist[i])).join('، ')}${t.ev.map((e,i)=>devTxt(t.devs&&t.devs[i],'مشخصات دستگاه ('+(i%2?'خروج ':'ورود ')+new Date(e).toLocaleTimeString('fa-IR')+')')).join('')}</div>`).join('')||'—'}</details></div>`;
  return `<div class="sess"><b>کلاس ${esc(s.cls)}</b> — ${esc(s.course)} — ${esc(s.prof)} <span class="tag ${s.end?'off':''}">${s.end?'پایان‌یافته':'فعال'}</span><br><small>${dFull(s.start)} · مدت حضور: ${fdur(r.m)}</small><div>${r.t.ev.map((e,i)=>(i%2?'خروج ':'ورود ')+new Date(e).toLocaleTimeString('fa-IR')+dtag(r.t.dist&&r.t.dist[i])).join('، ')}</div></div>`}).join('')
  +(list.length>shown.length?`<button class="btn sec" onclick="LLIM+=30;renderLogs()">نمایش بیشتر</button>`:'')+'</div>';
 el.innerHTML=h}
 function exportCSV(){const{kind,recs}=myRecs(),r=[];
-if(kind==='prof'){r.push(['کلاس','درس','استاد','ورود استاد','فاصله استاد در ورود (متر)','خروج استاد','فاصله استاد در خروج (متر)','دانشجو','شماره دانشجویی','ورود/خروج‌ها']);
- recs.forEach(({s})=>{const base=[s.cls,s.course,s.prof,fa(s.start),s.sd??'',s.end?fa(s.end):'',s.ed??''];if(!s.students.length)r.push(base.concat(['','','']));
- s.students.forEach(t=>r.push(base.concat([t.name,t.id,t.ev.map((e,i)=>(i%2?'خروج ':'ورود ')+fa(e)+dtxt(t.dist&&t.dist[i])).join(' | ')])))})}
+if(kind==='prof'){r.push(['کلاس','درس','استاد','ورود استاد','فاصله استاد در ورود (متر)','خروج استاد','فاصله استاد در خروج (متر)','دانشجو','شماره دانشجویی','ورود/خروج‌ها','دستگاه استاد (ورود)','دستگاه استاد (خروج)','دستگاه‌های دانشجو']);
+ recs.forEach(({s})=>{const base=[s.cls,s.course,s.prof,fa(s.start),s.sd??'',s.end?fa(s.end):'',s.ed??''],pd=[devStr(s.sdev),devStr(s.edev)];if(!s.students.length)r.push(base.concat(['','','']).concat(pd).concat(['']));
+ s.students.forEach(t=>r.push(base.concat([t.name,t.id,t.ev.map((e,i)=>(i%2?'خروج ':'ورود ')+fa(e)+dtxt(t.dist&&t.dist[i])).join(' | ')]).concat(pd).concat([(t.devs||[]).map((d,i)=>d?(i%2?'خروج':'ورود')+': '+devStr(d):'').filter(Boolean).join(' | ')])))})}
 else{r.push(['کلاس','درس','استاد','تاریخ','ورود/خروج‌ها','مدت حضور (دقیقه)']);
  recs.forEach(x=>r.push([x.s.cls,x.s.course,x.s.prof,dFull(x.s.start),x.t.ev.map((e,i)=>(i%2?'خروج ':'ورود ')+fa(e)+dtxt(x.t.dist&&x.t.dist[i])).join(' | '),Math.round(x.m)]))}
 const csv='﻿'+r.map(x=>x.map(v=>'"'+String(v).replace(/"/g,'""')+'"').join(',')).join('\n');
 const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='attendance.csv';a.click()}
 
 
-{const q=parseCls(location.href);if(q){try{sessionStorage.setItem('cls_pend',JSON.stringify({...q,ts:Date.now()}));history.replaceState(null,'',location.pathname)}catch(e){}}}
+{const q=parseCls(location.href);if(q){try{sessionStorage.setItem('cls_pend',JSON.stringify({...q,ts:Date.now()}));history.replaceState(null,'',location.pathname+(FSLUG?'?f='+FSLUG:''))}catch(e){}}}
 {const here=/^https?:/.test(location.protocol)?location.origin+location.pathname.replace(/index\.html$/,''):'';$('gUrl').value=db.appUrl||here||DEFAULT_URL}
-applyRole();runPending();
+rRoleCh();applyRole();runPending();
+if(sb&&navigator.onLine!==false&&(FSLUG||(sess&&sess.fid)))pullFaculties().catch(()=>{});
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
