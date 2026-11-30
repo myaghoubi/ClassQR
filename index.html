@@ -194,6 +194,7 @@ details.dev{font-size:12px;margin:4px 0;color:var(--mut)}details.dev div{padding
 <div class="card"><h2>مزایا</h2><ul>
 <li>ثبت سریع با یک اسکن، بدون برگه و بدون صدا زدن اسامی</li>
 <li>ثبت فاصله هر اسکن از محل کلاس و مشخصات فنی دستگاه برای کنترل دقیق‌تر حضور</li>
+<li>بارکد کلاس با امضای دیجیتال سرور محافظت می‌شود و بارکد جعلی یا دستکاری‌شده در زمان اسکن رد می‌شود</li>
 <li>استاد باید کلاس را فعال کند و خروج او، خروج همه دانشجویان را هم ثبت می‌کند</li>
 <li>کارکرد آفلاین؛ داده‌ها روی دستگاه ذخیره می‌شوند و با اتصال اینترنت خودکار با سرور همگام می‌شوند</li>
 <li>نصب روی صفحه اصلی گوشی مانند یک برنامه معمولی</li>
@@ -235,6 +236,7 @@ details.dev{font-size:12px;margin:4px 0;color:var(--mut)}details.dev div{padding
 <div class="row"><div><label>عرض جغرافیایی</label><input id="gLat" inputmode="decimal"></div><div><label>طول جغرافیایی</label><input id="gLng" inputmode="decimal"></div></div>
 <label for="gUrl">آدرس وب برنامه (داخل بارکد قرار می‌گیرد)</label><input id="gUrl" dir="ltr" inputmode="url" onchange="db.appUrl=this.value.trim();save()">
 <button class="btn sec" onclick="myPos()">موقعیت فعلی من</button>
+<label for="gPw">رمز مدیر (برای امضای بارکد توسط سرور)</label><input id="gPw" type="password" dir="ltr" autocomplete="current-password">
 <button class="btn" onclick="genQR()">تولید بارکد</button><div id="m-gen"></div></div>
 <div class="card" id="printarea"><h2 id="pTitle"></h2><div id="qrbox"></div><p style="text-align:center;margin:10px 0 0">برای ثبت حضور، بارکد را با دوربین گوشی اسکن کنید</p></div>
 </section>
@@ -265,8 +267,8 @@ details.dev{font-size:12px;margin:4px 0;color:var(--mut)}details.dev div{padding
 <script src="lib/supabase.js"></script>
 <script src="supabase-config.js"></script>
 <script>
-const VERSION='3.0.0';
-const CHANGELOG=[{v:'3.0.0',d:'۱۴۰۵/۰۹/۰۸',items:['پشتیبانی از چند دانشکده: هر دانشکده نشانی اختصاصی (انتهای آدرس برنامه ?f=نام-دانشکده)، داده‌ها و مدیر مستقل دارد','تب «دانشکده‌ها» برای مدیر کل: تعریف دانشکده، تعریف مدیر هر دانشکده، فعال/غیرفعال کردن مدیر و تغییر رمز او','ثبت‌نام دانشجو و استاد در صفحه ورود هر دانشکده؛ دانشجو بلافاصله فعال می‌شود و حساب استاد پس از تأیید مدیر دانشکده فعال می‌شود','بارکد کلاس‌ها نام دانشکده را نیز در بر دارد و ثبت حضور فقط در همان دانشکده انجام می‌شود','کاربران، جلسات، داشبورد و سوابق هر دانشکده کاملاً جدا از دانشکده‌های دیگر است','هنگام ثبت حضور، مشخصات دستگاه و شبکه (مرورگر، سیستم‌عامل، دستگاه، سخت‌افزار، نوع اتصال، دقت GPS) ثبت می‌شود و استاد و مدیر آن را در سوابق می‌بینند (همراه اطلاعیه در صفحه ورود)']},{v:'2.1.0',d:'۱۴۰۵/۰۹/۰۷',items:['روشن بودن GPS (موقعیت مکانی) هنگام اسکن برای استاد و دانشجو اجباری شد؛ بدون آن حضور ثبت نمی‌شود','در صفحه استاد و دانشجو فهرست جلسات فعال نمایش داده می‌شود','خروج از جلسه فعال بدون نیاز به اسکن دوباره بارکد، فقط با روشن بودن GPS و زدن دکمه «خروج از جلسه»','موقعیت مکانی کلاس همراه هر جلسه ذخیره و با سرور همگام می‌شود تا خروج سریع روی هر دستگاهی ممکن باشد']},{v:'2.0.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس اکنون یک آدرس وب است (آدرس برنامه + اطلاعات کلاس)؛ با هر بارکدخوان یا دوربین گوشی، برنامه باز می‌شود','اگر کاربر قبلاً با حساب استاد یا دانشجو وارد شده باشد، حضور مستقیم و بدون اسکن دوباره ثبت می‌شود','در غیر این صورت صفحه ورود نمایش داده می‌شود و پس از ورود (یا ادامه بدون حساب) حضور ثبت می‌شود','بارکدهای قدیمی (JSON) همچنان با اسکنر داخل برنامه خوانده می‌شوند','آدرس برنامه داخل بارکد در صفحه تولید بارکد قابل تغییر است']},{v:'1.9.1',d:'۱۴۰۵/۰۹/۰۶',items:['عبارت نسخه در نوار بالا به دکمه تبدیل شد و با لمس آن صفحه تاریخچه نسخه‌ها باز می‌شود (پیوند جداگانه حذف شد)']},{v:'1.9.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه سوابق بازطراحی شد: مدیر سوابق همه اساتید و کلاس‌ها را می‌بیند؛ استاد فقط کلاس‌های خودش و دانشجو فقط ورود و خروج خودش را','گزارش و نمودار تعداد کلاس‌ها، مجموع ساعت و تعداد شرکت‌کنندگان (روزانه، هفتگی، ماهانه) برای مدیر؛ گزارش فعالیت شخصی برای استاد و دانشجو','تب سوابق برای استاد و دانشجو فعال شد و نام و شماره دانشجویی حساب‌های کاربری قابل تغییر نیست','پیوند نسخه از پایین صفحه به بالای صفحه زیر عبارت نسخه منتقل شد','آیکون برای گزینه‌های استاد، دانشجو، بارکد و سوابق (و داشبورد و کاربران)']},{v:'1.8.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه مدیریت کاربران (مخصوص مدیر): ساخت، ویرایش، فعال/غیرفعال کردن، حذف و تغییر رمز حساب استاد و دانشجو، همراه با جستجو و فیلتر','ساخت رمز تصادفی برای کاربر جدید','رمز کاربران به‌صورت هش (PBKDF2) ذخیره و با Supabase همگام می‌شود؛ حساب مدیر فقط داخل برنامه است و از طریق این صفحه یا سرور قابل ساخت نیست','استاد یا دانشجوی واردشده با حساب خود، نام و مشخصاتش خودکار در فرم ثبت حضور پر می‌شود']},{v:'1.7.0',d:'۱۴۰۵/۰۹/۰۶',items:['داشبورد مدیریت (مخصوص مدیر): گزارش کلی همه کلاس‌های برگزارشده با کارت‌های خلاصه، نمودار تعداد دانشجو در هر کلاس، نمودار زمان شروع و پایان کلاس‌ها، نمودار حضور به تفکیک استاد و جدول کامل','فیلتر بازه زمانی (امروز، ۷ و ۳۰ روز، همه) و فیلتر استاد','رفع مشکل امنیتی: نام استاد، دانشجو و شماره کلاس هنگام نمایش escape می‌شوند تا داده‌های مخرب اجرا نشوند']},{v:'1.6.0',d:'۱۴۰۵/۰۹/۰۶',items:['افزودن حساب آزمایشی استاد و دانشجو (رمزها هش‌شده)؛ استاد فقط تب استاد و دانشجو فقط تب دانشجو را می‌بیند','پر شدن خودکار نام و مشخصات حساب‌های آزمایشی در فرم ثبت حضور']},{v:'1.5.0',d:'۱۴۰۵/۰۹/۰۶',items:['استفاده از فونت فارسی وزیرمتن (داخل برنامه، بدون نیاز به اینترنت)','صفحه ورود با معرفی محصول، روش استفاده و مزایا','حساب مدیر با رمز عبور هش‌شده (PBKDF2-SHA256) در کد برنامه؛ تب‌های بارکد و سوابق فقط برای مدیر','ورود استاد و دانشجو بدون حساب برای ثبت حضور (تب استاد و دانشجو)']},{v:'1.4.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس پس از تولید در یک پنجره دیالوگ باز می‌شود','دور بارکد یک ناحیه مربعی سفید با گوشه‌های گرد قرار دارد (روی صفحه و در چاپ)','بستن پنجره با دکمه بستن، کلیک روی پس‌زمینه یا کلید Esc']},{v:'1.3.0',d:'۱۴۰۵/۰۹/۰۶',items:['فاصله فرد از محل کلاس دیگر مانع ثبت حضور نمی‌شود؛ فاصله به‌صورت متر همراه با هر ورود و خروج (استاد و دانشجو) ثبت می‌شود','نمایش فاصله در سوابق (خارج از شعاع مجاز با رنگ قرمز) و ستون فاصله در خروجی CSV','در صورت در دسترس نبودن موقعیت مکانی نیز حضور ثبت می‌شود و فاصله «نامشخص» می‌ماند','فاصله هم در پایگاه داده Supabase همگام‌سازی می‌شود']},{v:'1.2.0',d:'۱۴۰۵/۰۹/۰۵',items:['کتابخانه‌های نقشه، بارکدساز و بارکدخوان داخل برنامه قرار گرفتند (بدون نیاز به CDN)','همگام‌سازی سوابق با پایگاه داده Supabase در کنار ذخیره محلی','دانشجو و استاد می‌توانند با دو دستگاه جدا روی یک کلاس کار کنند (دریافت وضعیت کلاس از سرور هنگام اسکن)','ارسال خودکار داده‌های ذخیره‌شده در حالت آفلاین پس از اتصال مجدد و دکمه همگام‌سازی دستی در تب سوابق']},{v:'1.1.0',d:'۱۴۰۵/۰۹/۰۵',items:['کادر مربعی روی تصویر دوربین همراه با خط اسکن متحرک','افکت تشخیص بارکد (چشمک سبز، بیپ و لرزش)','افکت نتیجه ثبت: تیک سبز برای موفقیت و علامت قرمز برای خطا','خواندن بارکد فقط از داخل کادر برای سرعت و دقت بیشتر']},{v:'1.0.0',d:'۱۴۰۵/۰۹/۰۵',items:['انتشار اولیه','تولید و چاپ بارکد کلاس با موقعیت جغرافیایی و شماره کلاس','ثبت ورود/خروج استاد و دانشجو با اسکن بارکد (نوبت فرد ورود، زوج خروج)','ثبت خروج خودکار همه دانشجویان هنگام خروج استاد','نصب‌پذیر (PWA) و کارکرد آفلاین']}];
+const VERSION='3.1.0';
+const CHANGELOG=[{v:'3.1.0',d:'۱۴۰۵/۰۹/۰۹',items:['بارکد کلاس‌ها با کلید خصوصی سمت سرور امضا (ECDSA) می‌شود؛ بنابراین ساخت بارکد جعلی یا تغییر موقعیت/شماره کلاس/دانشکده داخل بارکد ممکن نیست','برنامه هنگام اسکن امضا را با کلید عمومی کنترل می‌کند و بارکد جعلی یا دستکاری‌شده را رد می‌کند','برای تولید بارکد، مدیر باید اتصال اینترنت داشته باشد و رمز خود را وارد کند؛ بارکدهای قدیمی (بدون امضا) باید دوباره تولید شوند']},{v:'3.0.0',d:'۱۴۰۵/۰۹/۰۸',items:['پشتیبانی از چند دانشکده: هر دانشکده نشانی اختصاصی (انتهای آدرس برنامه ?f=نام-دانشکده)، داده‌ها و مدیر مستقل دارد','تب «دانشکده‌ها» برای مدیر کل: تعریف دانشکده، تعریف مدیر هر دانشکده، فعال/غیرفعال کردن مدیر و تغییر رمز او','ثبت‌نام دانشجو و استاد در صفحه ورود هر دانشکده؛ دانشجو بلافاصله فعال می‌شود و حساب استاد پس از تأیید مدیر دانشکده فعال می‌شود','بارکد کلاس‌ها نام دانشکده را نیز در بر دارد و ثبت حضور فقط در همان دانشکده انجام می‌شود','کاربران، جلسات، داشبورد و سوابق هر دانشکده کاملاً جدا از دانشکده‌های دیگر است','هنگام ثبت حضور، مشخصات دستگاه و شبکه (مرورگر، سیستم‌عامل، دستگاه، سخت‌افزار، نوع اتصال، دقت GPS) ثبت می‌شود و استاد و مدیر آن را در سوابق می‌بینند (همراه اطلاعیه در صفحه ورود)']},{v:'2.1.0',d:'۱۴۰۵/۰۹/۰۷',items:['روشن بودن GPS (موقعیت مکانی) هنگام اسکن برای استاد و دانشجو اجباری شد؛ بدون آن حضور ثبت نمی‌شود','در صفحه استاد و دانشجو فهرست جلسات فعال نمایش داده می‌شود','خروج از جلسه فعال بدون نیاز به اسکن دوباره بارکد، فقط با روشن بودن GPS و زدن دکمه «خروج از جلسه»','موقعیت مکانی کلاس همراه هر جلسه ذخیره و با سرور همگام می‌شود تا خروج سریع روی هر دستگاهی ممکن باشد']},{v:'2.0.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس اکنون یک آدرس وب است (آدرس برنامه + اطلاعات کلاس)؛ با هر بارکدخوان یا دوربین گوشی، برنامه باز می‌شود','اگر کاربر قبلاً با حساب استاد یا دانشجو وارد شده باشد، حضور مستقیم و بدون اسکن دوباره ثبت می‌شود','در غیر این صورت صفحه ورود نمایش داده می‌شود و پس از ورود (یا ادامه بدون حساب) حضور ثبت می‌شود','بارکدهای قدیمی (JSON) همچنان با اسکنر داخل برنامه خوانده می‌شوند','آدرس برنامه داخل بارکد در صفحه تولید بارکد قابل تغییر است']},{v:'1.9.1',d:'۱۴۰۵/۰۹/۰۶',items:['عبارت نسخه در نوار بالا به دکمه تبدیل شد و با لمس آن صفحه تاریخچه نسخه‌ها باز می‌شود (پیوند جداگانه حذف شد)']},{v:'1.9.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه سوابق بازطراحی شد: مدیر سوابق همه اساتید و کلاس‌ها را می‌بیند؛ استاد فقط کلاس‌های خودش و دانشجو فقط ورود و خروج خودش را','گزارش و نمودار تعداد کلاس‌ها، مجموع ساعت و تعداد شرکت‌کنندگان (روزانه، هفتگی، ماهانه) برای مدیر؛ گزارش فعالیت شخصی برای استاد و دانشجو','تب سوابق برای استاد و دانشجو فعال شد و نام و شماره دانشجویی حساب‌های کاربری قابل تغییر نیست','پیوند نسخه از پایین صفحه به بالای صفحه زیر عبارت نسخه منتقل شد','آیکون برای گزینه‌های استاد، دانشجو، بارکد و سوابق (و داشبورد و کاربران)']},{v:'1.8.0',d:'۱۴۰۵/۰۹/۰۶',items:['صفحه مدیریت کاربران (مخصوص مدیر): ساخت، ویرایش، فعال/غیرفعال کردن، حذف و تغییر رمز حساب استاد و دانشجو، همراه با جستجو و فیلتر','ساخت رمز تصادفی برای کاربر جدید','رمز کاربران به‌صورت هش (PBKDF2) ذخیره و با Supabase همگام می‌شود؛ حساب مدیر فقط داخل برنامه است و از طریق این صفحه یا سرور قابل ساخت نیست','استاد یا دانشجوی واردشده با حساب خود، نام و مشخصاتش خودکار در فرم ثبت حضور پر می‌شود']},{v:'1.7.0',d:'۱۴۰۵/۰۹/۰۶',items:['داشبورد مدیریت (مخصوص مدیر): گزارش کلی همه کلاس‌های برگزارشده با کارت‌های خلاصه، نمودار تعداد دانشجو در هر کلاس، نمودار زمان شروع و پایان کلاس‌ها، نمودار حضور به تفکیک استاد و جدول کامل','فیلتر بازه زمانی (امروز، ۷ و ۳۰ روز، همه) و فیلتر استاد','رفع مشکل امنیتی: نام استاد، دانشجو و شماره کلاس هنگام نمایش escape می‌شوند تا داده‌های مخرب اجرا نشوند']},{v:'1.6.0',d:'۱۴۰۵/۰۹/۰۶',items:['افزودن حساب آزمایشی استاد و دانشجو (رمزها هش‌شده)؛ استاد فقط تب استاد و دانشجو فقط تب دانشجو را می‌بیند','پر شدن خودکار نام و مشخصات حساب‌های آزمایشی در فرم ثبت حضور']},{v:'1.5.0',d:'۱۴۰۵/۰۹/۰۶',items:['استفاده از فونت فارسی وزیرمتن (داخل برنامه، بدون نیاز به اینترنت)','صفحه ورود با معرفی محصول، روش استفاده و مزایا','حساب مدیر با رمز عبور هش‌شده (PBKDF2-SHA256) در کد برنامه؛ تب‌های بارکد و سوابق فقط برای مدیر','ورود استاد و دانشجو بدون حساب برای ثبت حضور (تب استاد و دانشجو)']},{v:'1.4.0',d:'۱۴۰۵/۰۹/۰۶',items:['بارکد کلاس پس از تولید در یک پنجره دیالوگ باز می‌شود','دور بارکد یک ناحیه مربعی سفید با گوشه‌های گرد قرار دارد (روی صفحه و در چاپ)','بستن پنجره با دکمه بستن، کلیک روی پس‌زمینه یا کلید Esc']},{v:'1.3.0',d:'۱۴۰۵/۰۹/۰۶',items:['فاصله فرد از محل کلاس دیگر مانع ثبت حضور نمی‌شود؛ فاصله به‌صورت متر همراه با هر ورود و خروج (استاد و دانشجو) ثبت می‌شود','نمایش فاصله در سوابق (خارج از شعاع مجاز با رنگ قرمز) و ستون فاصله در خروجی CSV','در صورت در دسترس نبودن موقعیت مکانی نیز حضور ثبت می‌شود و فاصله «نامشخص» می‌ماند','فاصله هم در پایگاه داده Supabase همگام‌سازی می‌شود']},{v:'1.2.0',d:'۱۴۰۵/۰۹/۰۵',items:['کتابخانه‌های نقشه، بارکدساز و بارکدخوان داخل برنامه قرار گرفتند (بدون نیاز به CDN)','همگام‌سازی سوابق با پایگاه داده Supabase در کنار ذخیره محلی','دانشجو و استاد می‌توانند با دو دستگاه جدا روی یک کلاس کار کنند (دریافت وضعیت کلاس از سرور هنگام اسکن)','ارسال خودکار داده‌های ذخیره‌شده در حالت آفلاین پس از اتصال مجدد و دکمه همگام‌سازی دستی در تب سوابق']},{v:'1.1.0',d:'۱۴۰۵/۰۹/۰۵',items:['کادر مربعی روی تصویر دوربین همراه با خط اسکن متحرک','افکت تشخیص بارکد (چشمک سبز، بیپ و لرزش)','افکت نتیجه ثبت: تیک سبز برای موفقیت و علامت قرمز برای خطا','خواندن بارکد فقط از داخل کادر برای سرعت و دقت بیشتر']},{v:'1.0.0',d:'۱۴۰۵/۰۹/۰۵',items:['انتشار اولیه','تولید و چاپ بارکد کلاس با موقعیت جغرافیایی و شماره کلاس','ثبت ورود/خروج استاد و دانشجو با اسکن بارکد (نوبت فرد ورود، زوج خروج)','ثبت خروج خودکار همه دانشجویان هنگام خروج استاد','نصب‌پذیر (PWA) و کارکرد آفلاین']}];
 const $=id=>document.getElementById(id);
 const esc=x=>String(x==null?'':x).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let db=JSON.parse(localStorage.getItem('cls_db')||'null')||{sessions:[],radius:100,profile:{}};
@@ -307,7 +309,7 @@ let sess=null;try{sess=JSON.parse(rd('cls_sess')||'null')}catch(e){}
 if(sess&&!['admin','prof','stu','guest'].includes(sess.r))sess=null;
 if(sess&&FSLUG&&sess.r!=='guest'&&!sess.su&&(sess.fs||'')!==FSLUG)sess=null;
 let role=sess?sess.r:'',fails=0;
-function setRole(r,remember,pre,fx){fx=fx||{};role=r;sess=r?{r,p:pre||{},fid:fx.fid||null,fs:fx.fs||'',su:!!fx.su}:null;try{['sessionStorage','localStorage'].forEach(k=>window[k].removeItem('cls_sess'));if(r)(remember?localStorage:sessionStorage).setItem('cls_sess',JSON.stringify(sess))}catch(e){}applyRole();runPending()}
+function setRole(r,remember,pre,fx){fx=fx||{};role=r;sess=r?{r,p:pre||{},fid:fx.fid||null,fs:fx.fs||'',su:!!fx.su,un:fx.un||''}:null;try{['sessionStorage','localStorage'].forEach(k=>window[k].removeItem('cls_sess'));if(r)(remember?localStorage:sessionStorage).setItem('cls_sess',JSON.stringify(sess))}catch(e){}applyRole();runPending()}
 const ROLETABS={admin:null,prof:['prof','log','about'],stu:['stu','log','about'],guest:['prof','stu','log','about']};
 function applyRole(){const rt=ROLETABS[role];TABS=rt?ALL.filter(x=>rt.includes(x[0])):ALL.filter(x=>x[0]!=='fac'||(sess&&sess.su));
 if(sess&&sess.p)Object.entries(sess.p).forEach(([k,v])=>{if(['pName','pCourse','sName','sId'].includes(k)){$(k).value=v;db.profile[k]=v}});save();renderActive('prof');renderActive('stu');
@@ -320,14 +322,14 @@ const inF=x=>role==='guest'||(x.fid||null)===cf();
 const SS=()=>db.sessions.filter(inF);
 async function verifyUser(u,pw){
 const F=getFac(),fid=F?F.id:null,fs=F?F.slug:'';
-for(const x of AUTH.users){if(x.r!=='admin'&&FSLUG)continue;if((await derive(u,pw,x.s))===x.h)return x.r==='admin'?{r:'admin',p:{},fx:{fid,fs,su:true}}:{r:x.r,p:PRE[x.r]||{},fx:{}}}
+for(const x of AUTH.users){if(x.r!=='admin'&&FSLUG)continue;if((await derive(u,pw,x.s))===x.h)return x.r==='admin'?{r:'admin',p:{},fx:{fid,fs,su:true,un:'admin'}}:{r:x.r,p:PRE[x.r]||{},fx:{}}}
 if(FSLUG&&!F)return null;
 const un=u.toLowerCase();let wrong=false;
 for(const x of db.users){if(x.deleted||!['admin','prof','stu'].includes(x.role)||x.username!==un)continue;
  if((await derive(x.username,pw,x.salt))!==x.hash)continue;
  if((x.fid||null)!==fid){wrong=true;continue}
  if(!x.active)return{err:x.role==='prof'?'pend':'off'};
- return{r:x.role,p:x.role==='prof'?{pName:x.name,pCourse:x.extra}:x.role==='stu'?{sName:x.name,sId:x.extra}:{},fx:{fid,fs}}}
+ return{r:x.role,p:x.role==='prof'?{pName:x.name,pCourse:x.extra}:x.role==='stu'?{sName:x.name,sId:x.extra}:{},fx:{fid,fs,un:x.username}}}
 return wrong?{err:'fac'}:null}
 async function doLogin(){const u=$('lUser').value.trim(),pw=$('lPass').value;
 let lk=0;try{lk=+localStorage.getItem('cls_lock')||0}catch(e){}
@@ -361,14 +363,31 @@ map.on('click',e=>setPt(e.latlng.lat,e.latlng.lng))}
 function myPos(){navigator.geolocation.getCurrentPosition(p=>{initMap();setPt(p.coords.latitude,p.coords.longitude);map&&map.setView([p.coords.latitude,p.coords.longitude],17)},()=>msg('m-gen','دسترسی به موقعیت ممکن نشد','err'),{enableHighAccuracy:true})}
 
 /* تولید بارکد */
-function genQR(){const n=$('gNum').value.trim(),lat=parseFloat($('gLat').value),lng=parseFloat($('gLng').value);
+let PUB=null;
+const savePub=k=>{PUB=k;try{localStorage.setItem('cls_pub',JSON.stringify(k))}catch(e){}};
+async function getPub(){if(PUB)return PUB;try{PUB=JSON.parse(localStorage.getItem('cls_pub')||'null')}catch(e){}
+if(!PUB&&sb&&navigator.onLine!==false){try{const r=await tmo(fetch(SB.url+'/functions/v1/classqr-sign',{headers:{apikey:SB.key}}).then(x=>x.json()),6000);if(r&&r.pub)savePub(r.pub)}catch(e){}}
+return PUB}
+async function sigOk(d){const pub=await getPub();if(!pub)return null;
+try{if(!d.s)return false;const k=await crypto.subtle.importKey('jwk',pub,{name:'ECDSA',namedCurve:'P-256'},false,['verify']);
+const sg=Uint8Array.from(atob(d.s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+return await crypto.subtle.verify({name:'ECDSA',hash:'SHA-256'},k,sg,new TextEncoder().encode(['v1',d.f||'',d.n,d.la,d.lo].join('|')))}catch(e){return false}}
+async function genQR(){const n=$('gNum').value.trim(),lat=parseFloat($('gLat').value),lng=parseFloat($('gLng').value);
 if(!n||isNaN(lat)||isNaN(lng))return msg('m-gen','شماره کلاس و موقعیت را مشخص کنید','err');
 if(n.length>40)return msg('m-gen','شماره کلاس حداکثر ۴۰ نویسه باشد','err');
 let base;try{const u=new URL($('gUrl').value.trim()||DEFAULT_URL);u.search='';u.hash='';base=u.href}catch(e){return msg('m-gen','آدرس وب برنامه معتبر نیست','err')}
 if(!/^https?:/.test(base))return msg('m-gen','آدرس برنامه باید با https شروع شود','err');
 db.appUrl=base;save();$('gUrl').value=base;
-const GF=facById(cf());
-const payload=base+'?c='+encodeURIComponent(n)+'&lat='+lat.toFixed(6)+'&lng='+lng.toFixed(6)+(GF?'&f='+GF.slug:'');
+const GF=facById(cf()),la=lat.toFixed(6),lo=lng.toFixed(6),pw=$('gPw').value;
+if(!pw)return msg('m-gen','رمز مدیر را برای امضای بارکد وارد کنید','err');
+if(!sb||navigator.onLine===false)return msg('m-gen','برای امضای بارکد اتصال اینترنت لازم است','err');
+let sg;try{msg('m-gen','در حال امضای بارکد...','');
+ const r=await tmo(fetch(SB.url+'/functions/v1/classqr-sign',{method:'POST',headers:{apikey:SB.key,'content-type':'application/json'},body:JSON.stringify({u:(sess&&sess.un)||'',p:pw,f:GF?GF.slug:'',n,la,lo})}),15000);
+ const j=await r.json().catch(()=>({}));
+ if(r.status===401)return msg('m-gen','رمز مدیر نادرست است','err');
+ if(!j.s)throw 0;sg=j.s;if(j.pub)savePub(j.pub)}catch(e){return msg('m-gen','امضای بارکد انجام نشد؛ اتصال را بررسی کنید و دوباره تلاش کنید','err')}
+$('gPw').value='';
+const payload=base+'?c='+encodeURIComponent(n)+'&lat='+la+'&lng='+lo+(GF?'&f='+GF.slug:'')+'&s='+sg;
 ['qrbox','qrbox2'].forEach(id=>{$(id).innerHTML='';new QRCode($(id),{text:payload,width:id==='qrbox'?360:280,height:id==='qrbox'?360:280,correctLevel:QRCode.CorrectLevel.M})});
 $('pTitle').textContent='کلاس شماره '+n;$('qTitle').textContent='کلاس شماره '+n;
 $('qrdlg').classList.add('show');msg('m-gen','بارکد تولید شد','ok')}
@@ -489,12 +508,15 @@ const dtxt=m=>m==null?'':` (${m} متر)`;
 const DEFAULT_URL='https://myaghoubi.github.io/ClassQR/';
 const okF=x=>/^[a-z0-9-]{2,40}$/.test(x||'')?x:'';
 function parseCls(text){
-try{const d=JSON.parse(text);if(d&&d.t==='CLS'&&d.n!=null&&isFinite(+d.lat)&&isFinite(+d.lng)&&String(d.n).length<=40)return{n:String(d.n),lat:+d.lat,lng:+d.lng,f:okF(d.f)}}catch(e){}
+try{const d=JSON.parse(text);if(d&&d.t==='CLS'&&d.n!=null&&isFinite(+d.lat)&&isFinite(+d.lng)&&String(d.n).length<=40)return{n:String(d.n),lat:+d.lat,lng:+d.lng,f:okF(d.f),s:String(d.s||''),la:String(d.lat),lo:String(d.lng)}}catch(e){}
 try{const u=new URL(text),n=u.searchParams.get('c'),a=u.searchParams.get('lat'),o=u.searchParams.get('lng');
- if(n&&n.length<=40&&a!==null&&o!==null&&a!==''&&o!==''&&isFinite(+a)&&isFinite(+o))return{n,lat:+a,lng:+o,f:okF((u.searchParams.get('f')||'').toLowerCase())}}catch(e){}
+ if(n&&n.length<=40&&a!==null&&o!==null&&a!==''&&o!==''&&isFinite(+a)&&isFinite(+o))return{n,lat:+a,lng:+o,f:okF((u.searchParams.get('f')||'').toLowerCase()),s:u.searchParams.get('s')||'',la:a,lo:o}}catch(e){}
 return null}
 async function onScan(text){const out='m-'+mode;afterScan=true;fx('busy','در حال بررسی موقعیت...');
 const d=parseCls(text);if(!d)return msg(out,'بارکد معتبر نیست','err');
+const sv=await sigOk(d);
+if(sv===null)return msg(out,'برای بررسی اصالت بارکد، یک بار به اینترنت وصل شوید و دوباره اسکن کنید','err');
+if(!sv)return msg(out,'بارکد معتبر نیست؛ این بارکد توسط برنامه تولید نشده یا دستکاری شده است','err');
 let bf=null;
 if(d.f){let F=facBySlug(d.f);if(!F&&sb&&navigator.onLine!==false)try{await tmo(pullFaculties(),5000)}catch(e){}F=facBySlug(d.f);if(!F)return msg(out,'دانشکدهٔ مربوط به این بارکد شناخته نشد','err');bf=F.id}
 if(role!=='guest'&&bf!==cf())return msg(out,'این بارکد متعلق به دانشکده دیگری است','err');
@@ -551,7 +573,7 @@ function cancelPend(){clearPend();hidePbar();renderPendLogin()}
 function renderPendLogin(){const d=getPend(),e=$('lpend');if(!e)return;e.innerHTML=d&&!role?'<div class="msg ok"></div>':'';if(d&&!role)e.firstChild.textContent='برای ثبت حضور کلاس '+d.n+' وارد حساب خود شوید یا بدون حساب ادامه دهید'}
 function regPend(m){const d=getPend();if(!d)return hidePbar();tab(m);mode=m;
 const miss=needFields(m);if(miss){msg('m-'+m,miss,'err');return pbar('کلاس '+d.n+': '+miss+'، سپس «ثبت حضور» را بزنید',[['ثبت حضور',()=>regPend(m)],['لغو',cancelPend,1]])}
-clearPend();hidePbar();onScan(JSON.stringify({t:'CLS',n:d.n,lat:d.lat,lng:d.lng,f:d.f||''}))}
+clearPend();hidePbar();onScan(JSON.stringify({t:'CLS',n:d.n,lat:d.la,lng:d.lo,f:d.f||'',s:d.s||''}))}
 function runPending(){renderPendLogin();const d=getPend();if(!d||!role)return hidePbar();
 if(role==='admin'){clearPend();hidePbar();return fx('err','حساب مدیر ثبت حضور ندارد؛ برای ثبت حضور با حساب استاد یا دانشجو وارد شوید')}
 if(role==='prof'||role==='stu')return regPend(role);
